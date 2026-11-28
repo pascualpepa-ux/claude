@@ -292,7 +292,7 @@ body.driving .touch, body.driving #help { display: none !important; }
     <path d="M -80 6 L -26 14 L -16 34 L 16 34 L 26 14 L 80 6" fill="none" stroke="#2a2533" stroke-width="16" stroke-linejoin="round"/><path d="M 0 34 L 0 82" stroke="#2a2533" stroke-width="16"/>
     <circle r="30" fill="#1c1826" stroke="#ff7a3d" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="15" fill="#ff7a3d">HC</text>
     <rect x="-5" y="-98" width="10" height="16" rx="3" fill="#ff7a3d"/></svg></div>
-  <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
+  <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dUp" type="button" hidden>ARRIBA</button><button id="dDown" type="button" hidden>ABAJO</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
 </div>
 <div id="toast" hidden></div>
 <div id="phone" hidden><div id="phoneScreen"></div></div>
@@ -619,7 +619,7 @@ function init(data) {
   [mapCanvas] = cnv(TEX); drawMap2D(mapCanvas.getContext('2d'));
   try { build3D(); } catch (e) { console.error(e); $('loading').hidden = true; const er = $('err'); er.hidden = false; er.textContent = 'Tu navegador no pudo iniciar los gráficos 3D. Probá con Chrome o Edge actualizados.'; return; }
   buildMapUI();
-  buildTraffic(); buildParked(); buildPeds(); spawnArmored(); buildPort(); buildPrivateIsland(); buildAirport(); buildIslandFleet(); buildBase();
+  buildTraffic(); buildParked(); buildPeds(); spawnArmored(); buildPort(); buildPrivateIsland(); buildAirport(); buildIslandFleet(); buildBase(); buildHelis();
   $('loading').hidden = true;
   showLogin();
   requestAnimationFrame(loop);
@@ -3207,6 +3207,7 @@ function openDogChest() {
 const AIR = { x: 480, z: -160 };   // W2M(1100, 300)
 const PLANES = {
   avioneta: { brand: 'Skypalm', name: 'Gaviota 180', L: 8, span: 10.5, max: 55, acc: 9, vr: 22, stall: 17, climb: 9, land: 42, gear: 0.95, cam: [17, 4] },
+  heli: { brand: 'Skypalm', name: 'Colibrí H4', L: 10, span: 10, max: 30, acc: 0, vr: 0, stall: 0, climb: 9, land: 0, gear: 0, cam: [15, 4.5] },
   fighter: { brand: 'Militar', name: 'Caza F-19', L: 14, span: 11, max: 150, acc: 34, vr: 40, stall: 34, climb: 28, land: 62, gear: 1.0, cam: [20, 4.5] },
   jet: { brand: 'Aurora', name: 'Jet privado', L: 15, span: 14, max: 90, acc: 14, vr: 32, stall: 27, climb: 13, land: 52, gear: 1.25, cam: [24, 5.5] }
 };
@@ -3237,6 +3238,7 @@ function planeMesh(type, color) {
     add(new THREE.BoxGeometry(0.16, 2.6, 2), accent, 0, 3.9, -6.3, 0.45); add(new THREE.BoxGeometry(4.6, 0.12, 1.2), body, 0, 5.1, -7);
     for (const [x, z] of [[-1.6, -0.6], [1.6, -0.6], [0, 4.8]]) { add(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 6), dark, x, 0.75, z); add(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14), dark, x, 0.3, z, 0, 0, Math.PI / 2); }
   } else if (type === 'fighter') { fighterMesh(g, ud);
+  } else if (type === 'heli') { heliMesh(g, ud, color);
   } else {   // carguero de escape con rampa trasera
     const grey = new THREE.MeshStandardMaterial({ color: 0x6f7780, roughness: 0.55, metalness: 0.3 });
     add(new THREE.CylinderGeometry(3, 3, 22, 20), grey, 0, 4, 0, Math.PI / 2);
@@ -3315,6 +3317,7 @@ function enterPlane(g) {
   G.plane = g; G.inCar = false; player.visible = false; G.swimming = false; G.camYaw = g.rotation.y + Math.PI;
   g.userData.speed = 0; g.userData.vy = 0;
   if (!g.userData.mine) { g.userData.mine = true; crime(1); }
+  if (g.userData.heli) { g.userData.air = false; return toast(`Te subiste al helicóptero ${PLANES.heli.name}. SHIFT (o ARRIBA) para subir, ESPACIO (o ABAJO) para bajar, W/S para avanzar, A/D para girar.`, 7000); }
   toast(`Te subiste al ${PLANES[g.userData.plane].brand} ${PLANES[g.userData.plane].name}. Acelerá por la pista (W / acelerador) para despegar. Freno / S para bajar. A-D o volante para girar.`, 7000);
 }
 function exitPlane() {
@@ -3324,7 +3327,7 @@ function exitPlane() {
   G.plane = null; u.speed = 0;
   const sd = new THREE.Vector3(-PLANES[u.plane].span / 2 - 1.5, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);
   let px = g.position.x + sd.x, pz = g.position.z + sd.z; if (inWater(px, pz)) { px = g.position.x - sd.x; pz = g.position.z - sd.z; }
-  player.position.set(px, groundY(px, pz), pz); player.visible = true; player.rotation.set(0, g.rotation.y, 0); standPose(player.userData);
+  const rtp = roofTop(px, pz, g.position.y + 0.5); player.position.set(px, rtp !== null ? Math.max(rtp, groundY(px, pz)) : groundY(px, pz), pz); player.visible = true; player.rotation.set(0, g.rotation.y, 0); standPose(player.userData); if (g.userData.heli) { g.userData.spin = 0; }
 }
 const FIRES = [];
 function buildingHit(x, z, y) { for (const c of colliders) if ((c.hw > 2.5 || c.hd > 2.5) && Math.abs(x - c.x) < c.hw + 2 && Math.abs(z - c.z) < c.hd + 2 && y < (c.top !== undefined ? c.top : 10) + 0.5) return c; return null; }
@@ -3341,9 +3344,10 @@ function planeCrash(g, why, bld) {
   if (water) { g.position.y = -1.5; player.position.set(px, -0.28, pz); } else { if (bld) { const rt = roofTop(g.position.x, g.position.z, g.position.y + 50); if (rt === null || rt < g.position.y - 3) { const back = new THREE.Vector3(-Math.sin(g.rotation.y) * 10, 0, -Math.cos(g.rotation.y) * 10); g.position.add(back); } } g.position.y = groundY(g.position.x, g.position.z); g.rotation.x = 0.15; g.rotation.z = 0.3; player.position.set(px, groundY(px, pz), pz); player.userData.down = 2; }
   if (bld) { player.visible = false; G.hp = 0; toast(why || '¡Te estrellaste!', 4000); setTimeout(() => { if (G.mode === 'play' || G.mode === 'phone') endState('dead'); }, 1400); }
   else { hurtPlayer(45); toast(why || '¡Te estrellaste!', 4000); }
-  setTimeout(() => { if (G.plane === g) return; scene.remove(g); planes.splice(planes.indexOf(g), 1); const h = u.home; const np = makePlane(u.plane, h.color, h.x, h.z, h.rot); if (u.own) np.userData.mine = np.userData.own = true; }, 45000);
+  setTimeout(() => { if (G.plane === g) return; scene.remove(g); planes.splice(planes.indexOf(g), 1); const h = u.home; const np = makePlane(u.plane, h.color, h.x, h.z, h.rot); if (h.y) { np.position.y = h.y; np.userData.home.y = h.y; } if (u.own) np.userData.mine = np.userData.own = true; }, 45000);
 }
 function updatePlane(dt, ix, iy, run, brake) {
+  if (G.plane.userData.heli) return updateHeli(dt, ix, iy);
   const g = G.plane, u = g.userData, M = PLANES[u.plane];
   if (iy > 0) u.speed += M.acc * dt * iy; else if (iy < 0) u.speed += iy * M.acc * 0.9 * dt; else if (!u.air) u.speed *= (1 - 0.6 * dt);
   u.speed = Math.max(u.air ? M.stall : -4, Math.min(M.max, u.speed));
@@ -3695,6 +3699,52 @@ function fireShell() {
   missiles.push({ m, v: dir.multiplyScalar(130), t: 0, shell: true });
   burst(m.position.x, m.position.y, m.position.z, 20, 6); G.shake = 0.5; if (AC) { noiseHit(AC.currentTime, 0.7, 'lowpass', 400, 0.5); tone(AC.currentTime, 70, 0.5, 'sine', 0.25); }
   u.turret.position.z -= 0.25; setTimeout(() => { u.turret.position.z += 0.25; }, 120);
+}
+// ---------- helicópteros: despegue vertical, flotan y aterrizan en techos ----------
+function heliMesh(g, ud, color) {
+  const body = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.3 }), glass = new THREE.MeshStandardMaterial({ color: 0x10202e, metalness: 0.9, roughness: 0.06 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.5, metalness: 0.4 });
+  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; };
+  add(new THREE.SphereGeometry(1.25, 18, 14), body, 0, 1.75, 0.4).scale.set(1, 0.95, 1.6);
+  add(new THREE.SphereGeometry(1.0, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), glass, 0, 1.85, 1.6, 1.25).scale.set(1.05, 1, 1.1);
+  add(new THREE.CylinderGeometry(0.22, 0.38, 5.2, 10), body, 0, 2.05, -3.4, Math.PI / 2 - 0.08);
+  add(new THREE.BoxGeometry(0.1, 1.3, 0.9), body, 0, 2.7, -5.8, 0.3);
+  add(new THREE.BoxGeometry(1.6, 0.08, 0.5), body, 0, 2.15, -5.5);
+  for (const sd of [-1, 1]) { add(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 8), dark, sd * 0.95, 0.15, 0.4, Math.PI / 2); for (const z of [-0.6, 1.4]) add(new THREE.CylinderGeometry(0.05, 0.05, 0.85, 6), dark, sd * 0.85, 0.55, z, 0, 0, sd * 0.25); }
+  add(new THREE.CylinderGeometry(0.12, 0.16, 0.5, 10), dark, 0, 3.0, 0.3);
+  const rot = new THREE.Group(); rot.position.set(0, 3.3, 0.3); g.add(rot); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 5.4), dark); b.position.z = 2.7; const arm = new THREE.Group(); arm.rotation.y = k * Math.PI / 2; arm.add(b); rot.add(arm); }
+  const tr = new THREE.Group(); tr.position.set(0.15, 2.7, -5.9); g.add(tr); for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.3, 0.12), dark); b.rotation.x = k * Math.PI / 2; tr.add(b); }
+  ud.rotor = rot; ud.trotor = tr; ud.heli = true;
+}
+function heliPad(x, y, z) { const pad = new THREE.Mesh(new THREE.CircleGeometry(5.5, 32), new THREE.MeshStandardMaterial({ map: tex((() => { const [c, x2] = cnv(256); x2.fillStyle = '#2b2c30'; x2.fillRect(0, 0, 256, 256); x2.strokeStyle = '#f2c230'; x2.lineWidth = 10; x2.beginPath(); x2.arc(128, 128, 110, 0, 7); x2.stroke(); x2.fillStyle = '#ffffff'; x2.font = 'bold 150px Inter, sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText('H', 128, 136); return c; })()), roughness: 0.8 })); pad.rotation.x = -Math.PI / 2; pad.position.set(x, y + 0.05, z); scene.add(pad); }
+function buildHelis() {
+  heliPad(425, ROADY, -178); makePlane('heli', '#d8302a', 425, -178, Math.PI / 2);
+  heliPad(425, ROADY, -142); makePlane('heli', '#1e4fa3', 425, -142, Math.PI / 2);
+  heliPad(-505, ROADY, 150); const m = makePlane('heli', '#55603c', -505, 150, Math.PI / 2); m.userData.military = true;
+  const t = G.stores.find(x => x.id === 'torre-heat'); if (t) { const c = colliders.find(c => Math.abs(c.x - t.wx) < 1 && c.top > 100); const top = c ? c.top - 26 : 170; heliPad(t.wx, top, t.wz - 10); const h = makePlane('heli', '#111111', t.wx, t.wz - 10, 0); h.position.y = top; h.userData.home.y = top; }
+}
+function updateHeli(dt, ix, iy) {
+  const g = G.plane, u = g.userData;
+  const up = !!G.keys['shift'] || TD.up, down = !!G.keys[' '] || !!G.keys['control'] || TD.down;
+  const rt = roofTop(g.position.x, g.position.z, g.position.y + 0.3), water = inWater(g.position.x, g.position.z) && rt === null, gy = water ? 0 : Math.max(groundY(g.position.x, g.position.z), rt === null ? -1e9 : rt);
+  u.spin = Math.min(1, (u.spin || 0) + dt * 0.6);
+  const tv = u.spin < 0.6 ? 0 : up ? 9 : down ? -7 : 0; u.vy += (tv - u.vy) * Math.min(1, dt * 2);
+  const ts = u.air ? iy * 30 : 0; u.speed += (ts - u.speed) * Math.min(1, dt * 1.2);
+  g.rotation.y -= ix * dt * 1.4;
+  g.rotation.x += (u.speed * 0.008 - g.rotation.x) * Math.min(1, dt * 3); g.rotation.z += ((u.air ? ix * 0.18 : 0) - g.rotation.z) * Math.min(1, dt * 3);
+  g.position.x += Math.sin(g.rotation.y) * u.speed * dt; g.position.z += Math.cos(g.rotation.y) * u.speed * dt; g.position.y = Math.min(220, g.position.y + u.vy * dt);
+  if (Math.abs(g.position.x) > 545) g.position.x = Math.sign(g.position.x) * 545; if (Math.abs(g.position.z) > 545) g.position.z = Math.sign(g.position.z) * 545;
+  for (const c of colliders) if (c.top !== undefined && (c.hw > 2.5 || c.hd > 2.5) && g.position.y < c.top - 0.8 && Math.abs(g.position.x - c.x) < c.hw + 1.5 && Math.abs(g.position.z - c.z) < c.hd + 1.5) return planeCrash(g, '¡El helicóptero se estrelló contra un edificio!', true);
+  if (g.position.y <= gy) {
+    if (u.vy < -11) return planeCrash(g, '¡Caíste muy fuerte con el helicóptero!');
+    if (water) return planeCrash(g, '¡El helicóptero cayó al agua!');
+    g.position.y = gy; if (u.vy < 0) u.vy = 0; if (u.air) { u.air = false; toast('Aterrizaste. Bajate con F.', 2500); }
+  } else if (g.position.y > gy + 0.4 && !u.air) { u.air = true; toast('¡Despegaste! SHIFT / ARRIBA para subir, ESPACIO / ABAJO para bajar, W/S para avanzar.', 5000); }
+  u.rotor.rotation.y += dt * (6 + 22 * u.spin); u.trotor.rotation.x += dt * 40;
+  if (u.air && g.position.y - gy < 10 && Math.random() < dt * 30) puff(g.position.x + (Math.random() - 0.5) * 8, gy + 0.3, g.position.z + (Math.random() - 0.5) * 8, water ? 0xffffff : 0xc8b89a, 1.2);
+  player.position.copy(g.position); player.rotation.y = g.rotation.y;
+  if (engine && AC) { engine.o.frequency.value = 30 + 25 * u.spin + Math.abs(u.speed); engine.g.gain.value = 0.1 * u.spin; }
+  let d = (g.rotation.y + Math.PI) - G.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!pointers.size) G.camYaw += d * Math.min(1, dt * 2);
+  markDirty();
 }
 function setIslandOwner(name) {
   GARAGE_S.name = `Garaje de ${name}`; HOUSE_S.name = `Casa de ${name}`;
@@ -4534,7 +4584,7 @@ function loop(now) {
   if ((hudTick += dt) > 0.05 && G.user) { hudTick = 0; drawMinimap(); updateHUD(); if (G.heist) updateMissionHUD(); if (PH.open && PH.screen === 'home' && (G.phoneMin !== Math.floor(G.minutes))) { G.phoneMin = Math.floor(G.minutes); renderPhone(); } }
 }
 // controles de manejo en pantalla
-const TD = { steer: 0, angle: 0, gas: false, brake: false, hand: false, id: null, base: 0, last: 0 };
+const TD = { up: false, down: false, steer: 0, angle: 0, gas: false, brake: false, hand: false, id: null, base: 0, last: 0 };
 (function setupDrive() {
   const wh = $('wheel'), ang = e => { const r = wh.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
   wh.addEventListener('pointerdown', e => { e.preventDefault(); wh.setPointerCapture(e.pointerId); TD.id = e.pointerId; TD.last = ang(e); });
@@ -4546,13 +4596,13 @@ const TD = { steer: 0, angle: 0, gas: false, brake: false, hand: false, id: null
     const off = () => { TD[key] = false; el.classList.remove('on'); };
     el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
   };
-  pedal($('pGas'), 'gas'); pedal($('pBrake'), 'brake'); pedal($('dHand'), 'hand');
+  pedal($('pGas'), 'gas'); pedal($('pBrake'), 'brake'); pedal($('dHand'), 'hand'); pedal($('dUp'), 'up'); pedal($('dDown'), 'down');
   $('dExit').addEventListener('click', () => { if (G.mode === 'play' && (G.inCar || G.plane || G.tank)) toggleCar(); });
 })();
 function updateDriveUI(dt) {
   const show = (G.inCar || !!G.plane || !!G.tank) && G.mode === 'play';
-  $('drive').hidden = !show; document.body.classList.toggle('driving', show); $('dMissile').hidden = !((G.plane && G.plane.userData.fighter) || G.tank); $('dMissile').textContent = G.tank ? 'CAÑÓN' : 'MISIL';
-  if (!show) { TD.gas = TD.brake = TD.hand = false; TD.angle = 0; return; }
+  $('drive').hidden = !show; document.body.classList.toggle('driving', show); $('dMissile').hidden = !((G.plane && G.plane.userData.fighter) || G.tank); $('dMissile').textContent = G.tank ? 'CAÑÓN' : 'MISIL'; { const hl = !!(G.plane && G.plane.userData.heli); $('dUp').hidden = $('dDown').hidden = !hl; $('dHand').hidden = hl; $('dRadio').hidden = hl; }
+  if (!show) { TD.gas = TD.brake = TD.hand = TD.up = TD.down = false; TD.angle = 0; return; }
   if (TD.id === null) TD.angle *= Math.pow(0.0005, dt);
   TD.steer = Math.max(-1, Math.min(1, TD.angle / 100));
   $('wheelSvg').style.transform = `rotate(${TD.angle}deg)`;
