@@ -3313,7 +3313,8 @@ function planeCrash(g, why, bld) {
   const px = g.position.x + 4, pz = g.position.z + 4;
   player.visible = true; player.rotation.set(0, 0, 0); standPose(player.userData);
   if (water) { g.position.y = -1.5; player.position.set(px, -0.28, pz); } else { if (bld) { const rt = roofTop(g.position.x, g.position.z, g.position.y + 50); if (rt === null || rt < g.position.y - 3) { const back = new THREE.Vector3(-Math.sin(g.rotation.y) * 10, 0, -Math.cos(g.rotation.y) * 10); g.position.add(back); } } g.position.y = groundY(g.position.x, g.position.z); g.rotation.x = 0.15; g.rotation.z = 0.3; player.position.set(px, groundY(px, pz), pz); player.userData.down = 2; }
-  hurtPlayer(45); toast(why || '¡Te estrellaste!', 4000);
+  if (bld) { player.visible = false; G.hp = 0; toast(why || '¡Te estrellaste!', 4000); setTimeout(() => { if (G.mode === 'play' || G.mode === 'phone') endState('dead'); }, 1400); }
+  else { hurtPlayer(45); toast(why || '¡Te estrellaste!', 4000); }
   setTimeout(() => { if (G.plane === g) return; scene.remove(g); planes.splice(planes.indexOf(g), 1); const h = u.home; const np = makePlane(u.plane, h.color, h.x, h.z, h.rot); if (u.own) np.userData.mine = np.userData.own = true; }, 45000);
 }
 function updatePlane(dt, ix, iy, run, brake) {
