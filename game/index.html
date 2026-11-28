@@ -3325,9 +3325,11 @@ function exitPlane() {
   if (u.air) return bailPlane();
   if (Math.abs(u.speed) > 3) { const sp = u.speed; u.speed = 0; setTimeout(() => { player.userData.down = 1.2; hurtPlayer(Math.min(25, Math.abs(sp) * 0.4)); }, 0); }
   G.plane = null; u.speed = 0;
-  const sd = new THREE.Vector3(-PLANES[u.plane].span / 2 - 1.5, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);
-  let px = g.position.x + sd.x, pz = g.position.z + sd.z; if (inWater(px, pz)) { px = g.position.x - sd.x; pz = g.position.z - sd.z; }
-  const rtp = roofTop(px, pz, g.position.y + 0.5); player.position.set(px, rtp !== null ? Math.max(rtp, groundY(px, pz)) : groundY(px, pz), pz); player.visible = true; player.rotation.set(0, g.rotation.y, 0); standPose(player.userData); if (g.userData.heli) { g.userData.spin = 0; }
+  const Y = new THREE.Vector3(0, 1, 0), hs = PLANES[u.plane].span / 2 + 1.5, hl = PLANES[u.plane].L / 2 + 1.5;
+  const surf = (x, z) => { const r = roofTop(x, z, g.position.y + 0.5), gr = groundY(x, z); return r !== null ? Math.max(r, gr) : gr; };
+  let px = g.position.x, pz = g.position.z, py = g.position.y;
+  for (const v of [[-hs, 0], [hs, 0], [0, -hl], [0, hl], [-2.5, 0], [2.5, 0]]) { const o = new THREE.Vector3(v[0], 0, v[1]).applyAxisAngle(Y, g.rotation.y), x = g.position.x + o.x, z = g.position.z + o.z; if (inWater(x, z)) continue; const sy = surf(x, z); if (Math.abs(sy - g.position.y) < 1.2) { px = x; pz = z; py = sy; break; } }
+  player.position.set(px, py, pz); player.visible = true; player.rotation.set(0, g.rotation.y, 0); standPose(player.userData); if (g.userData.heli) { g.userData.spin = 0; }
 }
 const FIRES = [];
 function buildingHit(x, z, y) { for (const c of colliders) if ((c.hw > 2.5 || c.hd > 2.5) && Math.abs(x - c.x) < c.hw + 2 && Math.abs(z - c.z) < c.hd + 2 && y < (c.top !== undefined ? c.top : 10) + 0.5) return c; return null; }
