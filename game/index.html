@@ -954,7 +954,7 @@ function build3D() {
     door.position.set(p.x, y0 + 1.6, p.z + d / 2 + 0.03); scene.add(door); s.door = door;
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 40), new THREE.MeshBasicMaterial({ color: heist ? 0xffd23f : 0xff7a3d, transparent: true, opacity: 0.85, toneMapped: false, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, y0 + 0.05, p.z + d / 2 + 2.6); scene.add(ring); storeRings.push(ring); s.ring = ring;
-    colliders.push({ x: p.x, z: p.z, hw: w / 2, hd: d / 2, top: y0 + h + (s.id === 'torre-heat' ? 26 : 0) });
+    colliders.push({ x: p.x, z: p.z, hw: w / 2, hd: d / 2, top: y0 + h }); if (s.id === 'torre-heat') colliders.push({ x: p.x, z: p.z, hw: 0.8, hd: 0.8, top: y0 + h + 27 });
     s.wx = p.x; s.wz = p.z + d / 2 + 2.6;
   }
 
@@ -3720,7 +3720,7 @@ function buildHelis() {
   heliPad(425, ROADY, -178); makePlane('heli', '#d8302a', 425, -178, Math.PI / 2);
   heliPad(425, ROADY, -142); makePlane('heli', '#1e4fa3', 425, -142, Math.PI / 2);
   heliPad(-505, ROADY, 150); const m = makePlane('heli', '#55603c', -505, 150, Math.PI / 2); m.userData.military = true;
-  const t = G.stores.find(x => x.id === 'torre-heat'); if (t) { const c = colliders.find(c => Math.abs(c.x - t.wx) < 1 && c.top > 100); const top = c ? c.top - 26 : 170; heliPad(t.wx, top, t.wz - 10); const h = makePlane('heli', '#111111', t.wx, t.wz - 10, 0); h.position.y = top; h.userData.home.y = top; }
+  const t = G.stores.find(x => x.id === 'torre-heat'); if (t) { const c = colliders.find(c => Math.abs(c.x - t.wx) < 1 && c.top > 100 && c.hw > 3); const top = c ? c.top : 170; heliPad(t.wx, top, t.wz - 10); const h = makePlane('heli', '#111111', t.wx, t.wz - 10, 0); h.position.y = top; h.userData.home.y = top; }
 }
 function updateHeli(dt, ix, iy) {
   const g = G.plane, u = g.userData;
