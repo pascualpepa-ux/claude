@@ -3774,7 +3774,7 @@ const DANCER = { g: null, t: 0, talk: 0, partyT: 0 };
 function loadDancer() {
   if (!THREE.GLTFLoader) return;
   const club = G.stores.find(x => x.id === 'club-ember'); if (!club) return;
-  new THREE.GLTFLoader().load('bailarin.glb', gl => {
+  new THREE.GLTFLoader().load('bailarin.gltf.json', gl => {
     const g = new THREE.Group(), m = gl.scene;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = 0.25; if (o.material.map) o.material.map.encoding = THREE.sRGBEncoding; o.material.needsUpdate = true; } } });
     g.add(m); const x = club.wx + 5, z = club.wz + 1.5; g.position.set(x, groundY(x, z), z); g.rotation.y = 0; scene.add(g);
