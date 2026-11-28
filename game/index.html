@@ -1061,7 +1061,22 @@ function faceTex(skin, hair, o = {}) {
 function seg(rTop, rBot, len, mat) { const g = new THREE.CylinderGeometry(rTop, rBot, len, 12); g.translate(0, -len / 2, 0); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; }
 function joint(x, y, z) { const p = new THREE.Group(); p.position.set(x, y, z); return p; }
 const TORSO_GEO = new THREE.LatheGeometry([[0.001, 0], [0.15, 0], [0.16, 0.1], [0.145, 0.24], [0.16, 0.38], [0.19, 0.5], [0.175, 0.57], [0.07, 0.63], [0.001, 0.64]].map(([r, y]) => new THREE.Vector2(r, y)), 20);
-let HEAD_GEO = null; const CLOUDS = { list: [], mat: null };
+let HEAD_GEO = null, FAB_T = null, DENIM_T = null; const HAND_GEO = {};
+function fabricTex(denim) {
+  if (denim ? DENIM_T : FAB_T) return denim ? DENIM_T : FAB_T;
+  const [c, x] = cnv(128, 128); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 2400; i++) { const v = 215 + Math.random() * 40 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(Math.random() * 128, Math.random() * 128, denim ? 3 : 1.5, 1); }
+  if (denim) { x.strokeStyle = 'rgba(0,0,0,0.08)'; for (let i = -128; i < 256; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke(); } }
+  for (let k = 0; k < 7; k++) { const fx = Math.random() * 128, gr = x.createLinearGradient(fx - 6, 0, fx + 6, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(fx - 6, 0, 12, 128); }
+  const t = tex(c, 2, 2); if (denim) DENIM_T = t; else FAB_T = t; return t;
+}
+function handGeo(sd) {
+  if (HAND_GEO[sd]) return HAND_GEO[sd];
+  const parts = [], palm = new THREE.BoxGeometry(0.055, 0.07, 0.024); palm.translate(0, -0.02, 0); parts.push(palm);
+  for (let i = 0; i < 4; i++) { const f = new THREE.CylinderGeometry(0.0075, 0.0068, 0.045 - Math.abs(i - 1.5) * 0.005, 6); f.translate(-0.02 + i * 0.0135, -0.077, 0.002); f.rotateX(0.15); parts.push(f); }
+  const th = new THREE.CylinderGeometry(0.0085, 0.0075, 0.04, 6); th.rotateZ(sd * 0.7); th.translate(sd * 0.032, -0.035, 0.008); parts.push(th);
+  return HAND_GEO[sd] = THREE.BufferGeometryUtils.mergeBufferGeometries(parts);
+} const CLOUDS = { list: [], mat: null };
 function headGeo() {
   if (HEAD_GEO) return HEAD_GEO;
   const g = new THREE.SphereGeometry(0.11, 40, 30), p = g.attributes.position, v = new THREE.Vector3();
@@ -1079,16 +1094,22 @@ function headGeo() {
 const EYE_GEO = new THREE.SphereGeometry(0.0145, 14, 10), IRIS_GEO = new THREE.CircleGeometry(0.0075, 14), PUPIL_GEO = new THREE.CircleGeometry(0.0035, 10), BROW_GEO = new THREE.BoxGeometry(0.03, 0.005, 0.008);
 function makeHuman(o) {
   const M = (props) => { if (props.color !== undefined) props.color = new THREE.Color(props.color).convertSRGBToLinear(); return new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85 }, props)); };
-  const skin = M({ color: o.skin, roughness: 0.5, emissive: new THREE.Color(o.skin).multiplyScalar(0.05) }), top = o.topMap ? M({ map: o.topMap }) : M({ color: o.top }), pants = M({ color: o.pants }), shoes = M({ color: o.shoes, roughness: 0.5 }), hairM = M({ color: o.hair, roughness: 0.7 });
+  const skin = M({ color: o.skin, roughness: 0.5, emissive: new THREE.Color(o.skin).multiplyScalar(0.05) }), top = o.topMap ? M({ map: o.topMap }) : M({ color: o.top, map: fabricTex() }), pants = M({ color: o.pants, map: fabricTex(true) }), shoes = M({ color: o.shoes, roughness: 0.5 }), hairM = M({ color: o.hair, roughness: 0.7 });
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10), pants); pelvis.scale.set(1.05, 0.7, 0.72); pelvis.position.y = 0.95; body.add(pelvis);
   const torso = new THREE.Mesh(TORSO_GEO, top); torso.scale.set(o.wide || 1, 1, 0.62); torso.position.y = 0.92; torso.castShadow = true; body.add(torso);
   const neck = seg(0.05, 0.056, 0.12, skin); neck.position.y = 1.64; body.add(neck);
   const faceM = M({ map: faceTex(o.skin, o.hair, { female: o.long, stubble: o.stubble, eye: o.eye }), roughness: 0.55 });
   const head = new THREE.Mesh(headGeo(), faceM); head.scale.set(0.9, 1.12, 1.02); head.position.y = 1.72; head.castShadow = true; body.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 12, 0, 6.283, 0, o.long ? 2.1 : 1.45), hairM); hair.scale.set(0.92, 1.12, 1.04); hair.position.set(0, 1.735, -0.008); hair.rotation.x = -0.3; body.add(hair);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 12, 0, 6.283, 0, 1.4), hairM); hair.scale.set(0.92, 1.12, 1.04); hair.position.set(0, 1.735, -0.008); hair.rotation.x = -0.3; body.add(hair);
+  if (o.long) { const side = new THREE.Mesh(new THREE.SphereGeometry(0.12, 22, 10, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, 1.1, 1.05), hairM); side.scale.set(0.93, 1.12, 1.05); side.position.set(0, 1.735, -0.01); side.rotation.x = -0.3; body.add(side); }
   let pony = null;
-  if (o.long) {   // cola de caballo con gomita
+  const hs = o.hairStyle || (o.long ? 'pony' : 'short');
+  if (hs === 'buzz') { hair.scale.set(0.9, 1.06, 1.0); hair.position.y = 1.728; }
+  if (hs === 'curly' || hs === 'afro') { const big = hs === 'afro' ? 1.35 : 1; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, r2 = (0.085 + (i % 3) * 0.012) * big, c2 = new THREE.Mesh(new THREE.SphereGeometry(0.035 * big, 8, 6), hairM); c2.position.set(Math.cos(a) * r2 * 0.9, 1.79 + (i % 3) * 0.022 * big + (big - 1) * 0.04, Math.sin(a) * r2 - 0.01); if (c2.position.z > 0.07) c2.position.y += 0.03; body.add(c2); } }
+  if (hs === 'loose') { const back = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.34, 14, 1, true, Math.PI * 0.55, Math.PI * 0.9), hairM); back.material = hairM; back.position.set(0, 1.6, -0.03); body.add(back); hairM.side = THREE.DoubleSide; }
+  if (hs === 'bun') { const bn = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), hairM); bn.position.set(0, 1.86, -0.07); body.add(bn); }
+  if (hs === 'pony') {   // cola de caballo con gomita
     pony = new THREE.Group(); pony.position.set(0, 1.78, -0.105); pony.rotation.x = 0.35; body.add(pony);
     const tie = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.012, 6, 12), M({ color: 0x1a1a1a })); tie.rotation.x = Math.PI / 2; pony.add(tie);
     const pg = new THREE.CylinderGeometry(0.032, 0.012, 0.34, 10); pg.translate(0, -0.17, 0); const pt = new THREE.Mesh(pg, hairM); pt.scale.set(1.1, 1, 0.8); pt.castShadow = true; pony.add(pt);
@@ -1108,12 +1129,13 @@ function makeHuman(o) {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.075, 0.26), shoes); foot.position.set(0, -0.46, 0.05); foot.castShadow = true;
     hip.add(thigh, knee); knee.add(shin, foot); body.add(hip);
     const sh = joint(sd * 0.2, 1.47, 0), up = seg(0.052, 0.043, 0.29, o.sleeves === false ? skin : top), el = joint(0, -0.29, 0), fore = seg(0.041, 0.032, 0.26, skin);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), skin); hand.scale.set(0.75, 1.25, 0.55); hand.position.y = -0.29;
+    const hand = new THREE.Mesh(handGeo(sd), skin); hand.position.y = -0.27; hand.castShadow = true;
     sh.rotation.z = sd * 0.07; sh.add(up, el); el.add(fore, hand); body.add(sh);
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 8), top); cap.position.set(sd * 0.19, 1.47, 0); body.add(cap);
     ud['hip' + L] = hip; ud['knee' + L] = knee; ud['sh' + L] = sh; ud['el' + L] = el;
   });
   g.userData = ud;
+  if (o.hs) g.scale.setScalar(o.hs);
   return g;
 }
 function animHuman(ud, phase, amp) {
@@ -1122,13 +1144,13 @@ function animHuman(ud, phase, amp) {
   ud.hipL.rotation.x = -s * 0.5 * amp; ud.hipR.rotation.x = s * 0.5 * amp;
   ud.kneeL.rotation.x = 0.05 + Math.max(0, Math.sin(phase + 1.6)) * 0.95 * amp; ud.kneeR.rotation.x = 0.05 + Math.max(0, Math.sin(phase + 1.6 + Math.PI)) * 0.95 * amp;
   ud.shL.rotation.x = s * 0.45 * amp; ud.shR.rotation.x = -s * 0.45 * amp;
-  ud.elL.rotation.x = ud.elR.rotation.x = -0.2 - 0.5 * Math.max(0, amp - 0.8);
+  ud.elL.rotation.x = -0.2 - 0.5 * Math.max(0, amp - 0.8) - Math.max(0, s) * 0.3 * amp; ud.elR.rotation.x = -0.2 - 0.5 * Math.max(0, amp - 0.8) - Math.max(0, -s) * 0.3 * amp;
   ud.body.position.y = Math.abs(Math.cos(phase)) * 0.035 * amp;
-  ud.body.rotation.x = 0.04 * amp;
+  ud.body.rotation.x = 0.04 * amp; ud.body.rotation.z = Math.sin(phase) * 0.025 * amp;
 }
 function idleHuman(ud, t) {
   ['hipL', 'hipR', 'kneeL', 'kneeR', 'shL', 'shR'].forEach(k => ud[k].rotation.x *= 0.82);
-  ud.elL.rotation.x = ud.elR.rotation.x = -0.12; ud.body.position.y = 0; ud.body.rotation.x = 0;
+  ud.elL.rotation.x = ud.elR.rotation.x = -0.12; ud.body.position.y = Math.sin(t / 700) * 0.004; ud.body.rotation.x = 0; ud.body.rotation.z = Math.sin(t / 1900) * 0.012;
   ud.shL.rotation.z = -0.07 - Math.sin(t / 900) * 0.015; ud.shR.rotation.z = 0.07 + Math.sin(t / 900) * 0.015;
 }
 const CHARACTERS = [
@@ -1593,7 +1615,7 @@ function buildPeds() {
   const c0 = W2M(450, 460), near = blocks.slice().sort((a, b) => { const pa = W2M(a.bx, a.by), pb = W2M(b.bx, b.by); return Math.hypot(pa.x - c0.x, pa.z - c0.z) - Math.hypot(pb.x - c0.x, pb.z - c0.z); }).slice(0, 14);
   for (let k = 0; k < 46; k++) {
     const b = k < 28 ? pick(near) : pick(blocks), female = Math.random() < 0.5;
-    const g = makeHuman({ skin: pick(SKINS), top: pick(TOPS), pants: pick(PANTS), shoes: pick([0xf2f2f2, 0x1a1a1a, 0x7a4a2a]), hair: pick(HAIRS), long: female && Math.random() < 0.8, stubble: !female && Math.random() < 0.45, eye: pick(['#5a3a22', '#3b2616', '#3f6f8f', '#4d6b3a']), wide: female ? 0.92 : 1.04, sleeves: Math.random() < 0.5 });
+    const g = makeHuman({ skin: pick(SKINS), top: pick(TOPS), pants: pick(PANTS), shoes: pick([0xf2f2f2, 0x1a1a1a, 0x7a4a2a]), hair: pick(HAIRS), long: female && Math.random() < 0.8, stubble: !female && Math.random() < 0.45, eye: pick(['#5a3a22', '#3b2616', '#3f6f8f', '#4d6b3a']), hairStyle: female ? pick(['pony', 'pony', 'loose', 'bun', 'curly', 'afro']) : pick(['short', 'short', 'buzz', 'curly', 'afro']), hs: female ? 0.93 + Math.random() * 0.07 : 0.97 + Math.random() * 0.09, wide: female ? 0.92 : 1.04, sleeves: Math.random() < 0.5 });
     g.scale.setScalar(female ? 0.95 : 1.02);
     scene.add(g);
     peds.push({ g, ud: g.userData, hp: 100, b, s: Math.random() * 8 * PRING, dir: Math.random() < 0.5 ? -1 : 1, speed: 1.1 + Math.random() * 0.6, state: 'walk', timer: 0, vx: 0, vz: 0 });
@@ -2406,7 +2428,8 @@ function ibox(g, col, w, h, d, x, y, z, mat, solid = true) {
 }
 function inPerson(o, x, z, ry) { const h = makeHuman(o); h.position.set(x, 0, z); h.rotation.y = ry; return h; }
 const pickR = a => a[Math.floor(Math.random() * a.length)];
-function randomPerson(top) { const f = Math.random() < 0.5; return { skin: pickR(SKINS), top: top ?? pickR(TOPS), pants: pickR(PANTS), shoes: pickR([0xf2f2f2, 0x1a1a1a]), hair: pickR(HAIRS), long: f && Math.random() < 0.8, wide: f ? 0.92 : 1.02, stubble: !f && Math.random() < 0.4 }; }
+const HAIRSTYLES_F = ['pony', 'pony', 'loose', 'bun', 'curly', 'afro'], HAIRSTYLES_M = ['short', 'short', 'buzz', 'curly', 'afro'];
+function randomPerson(top) { const f = Math.random() < 0.5; return { skin: pickR(SKINS), top: top ?? pickR(TOPS), pants: pickR(PANTS), shoes: pickR([0xf2f2f2, 0x1a1a1a]), hair: pickR(HAIRS), long: f && Math.random() < 0.8, wide: f ? 0.9 + Math.random() * 0.06 : 0.98 + Math.random() * 0.1, stubble: !f && Math.random() < 0.4, hairStyle: f ? pickR(HAIRSTYLES_F) : pickR(HAIRSTYLES_M), hs: f ? 0.93 + Math.random() * 0.07 : 0.97 + Math.random() * 0.09 }; }
 let BLOCK_T = null, CONC_M = null;
 function blockTex() {
   if (BLOCK_T) return BLOCK_T;
