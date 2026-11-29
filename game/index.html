@@ -292,7 +292,7 @@ body.driving .touch, body.driving #help { display: none !important; }
     <path d="M -80 6 L -26 14 L -16 34 L 16 34 L 26 14 L 80 6" fill="none" stroke="#2a2533" stroke-width="16" stroke-linejoin="round"/><path d="M 0 34 L 0 82" stroke="#2a2533" stroke-width="16"/>
     <circle r="30" fill="#1c1826" stroke="#ff7a3d" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="15" fill="#ff7a3d">HC</text>
     <rect x="-5" y="-98" width="10" height="16" rx="3" fill="#ff7a3d"/></svg></div>
-  <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dGun" type="button" hidden>DISPARAR</button><button id="dUp" type="button" hidden>ARRIBA</button><button id="dDown" type="button" hidden>ABAJO</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
+  <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dFly" type="button" hidden>VOLAR</button><button id="dGun" type="button" hidden>DISPARAR</button><button id="dUp" type="button" hidden>ARRIBA</button><button id="dDown" type="button" hidden>ABAJO</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
 </div>
 <div id="toast" hidden></div>
 <div id="phone" hidden><div id="phoneScreen"></div></div>
@@ -842,7 +842,7 @@ function build3D() {
   const contColors = ['#c0392b', '#2471a3', '#d68910', '#1e8449', '#7d3c98', '#5d6d7e'];
   for (const { bx, by } of blocks) for (const [dx, dy] of QUADS) {
     const mx = bx + dx, my = by + dy;
-    if (G.stores.some(s => Math.hypot(s.mx - mx, s.my - my) < 20)) continue;
+    if (G.stores.some(s => Math.hypot(s.mx - mx, s.my - my) < (s.id === 'volta-motors' ? 38 : 20))) continue;
     const z = zoneAt(mx, my), id = z ? z.id : '_', p = W2M(mx, my);
     if (id === 'downtown-blaze') {
       const w = (24 + rnd() * 6) * S, d = (24 + rnd() * 6) * S, h = 28 + rnd() * 70;
@@ -951,7 +951,7 @@ function build3D() {
   for (const s of G.stores) {
     const c = G.cats[s.category], p = W2M(s.mx, s.my), heist = s.special?.type === 'golpe';
     const y0 = s.zone === 'coral-keys' ? ROADY : WALKY;
-    const w = 17, d = 15, h = s.id === 'torre-heat' ? 170 : s.category === 'servicios' ? 24 : s.category === 'banco' ? 20 : 10 + hash(s.id) * 6;
+    const big = s.id === 'volta-motors', w = big ? 30 : 17, d = big ? 22 : 15, h = big ? 11 : s.id === 'torre-heat' ? 170 : s.category === 'servicios' ? 24 : s.category === 'banco' ? 20 : 10 + hash(s.id) * 6;
     const tint = new THREE.Color(c.color).lerp(new THREE.Color(0xffffff), 0.65);
     const style = s.zone === 'sunset-strip' || s.zone === 'coral-keys' ? 'deco' : s.zone === 'swamp-row' ? 'wood' : s.zone === 'port-sable' ? 'warehouse' : 'office';
     const st = styles[style];
@@ -1234,6 +1234,9 @@ const MODELS = {
   jetski:  { brand: 'Wave', name: 'Rider 300', label: 'jet ski', kind: 'boat', L: 3.1, W: 1.15, H: 0.6, draft: 0.2, max: 30, turn: 1.9, sit: true, seat: 0.62, cam: [6.5, 1.8] },
   lancha:  { brand: 'Marlin', name: '28 Sport', label: 'lancha', kind: 'boat', L: 8.5, W: 2.8, H: 1.15, draft: 0.45, max: 34, turn: 1.1, helm: [0, 0.75, -0.6], cam: [12, 3] },
   yate:    { brand: 'Azure', name: '52 Fly', label: 'yate', kind: 'boat', L: 16, W: 4.8, H: 2.0, draft: 0.8, max: 19, turn: 0.55, helm: [0, 2.9, 1.0], cam: [22, 5] },
+  voltaS:  { brand: 'Volta', name: 'Aero', label: 'sedán eléctrico', kind: 'car', same: 'kessler', ev: true },
+  voltaX:  { brand: 'Volta', name: 'Terra', label: 'SUV eléctrico', kind: 'car', same: 'brennan', ev: true },
+  voltaR:  { brand: 'Volta', name: 'Roadster X', label: 'roadster volador', kind: 'car', same: 'moretti', ev: true, flyer: true },
   hayate:  { brand: 'Hayate', name: 'R6 Kaze', label: 'moto deportiva', kind: 'bike', W: 0.75, L: 2.05, wr: 0.31, wb: 1.4, seat: 0.88, fairing: true }
 };
 for (const k in MODELS) if (MODELS[k].same) MODELS[k] = Object.assign({}, MODELS[MODELS[k].same], MODELS[k]);
@@ -1379,6 +1382,7 @@ function makeCar(color, isPlayer, key = 'sakura', opts = {}) {
     helmet.position.y = 1.75; helmet.scale.set(1, 1.05, 1.1); r.userData.body.add(helmet);
     sitPose(r.userData); r.position.set(0, M.seat - 0.95 + 0.05, -0.22); g.add(r); g.userData.rider = r;
   }
+  if (M.flyer) addThrusters(g);
   if (isPlayer) { const hl = new THREE.SpotLight(0xfff2d0, 0, 60, 0.5, 0.5, 1.2); hl.position.set(0, 0.9, 2.2); hl.target.position.set(0, 0, 14); g.add(hl, hl.target); g.userData.headlight = hl; }
   return g;
 }
@@ -1863,6 +1867,7 @@ $('tGun').onclick = () => G.mode === 'play' && cycleWeapon();
 function jump() { if (G.mode !== 'play' || G.inCar || G.swimming || (player.userData.down > 0) || G.jumpH > 0.01 || ELEV) return; G.jumpV = 7.2; G.jumpH = 0.001; SFX.jump(); }
 $('tJump').addEventListener('pointerdown', e => { e.preventDefault(); audio(); jump(); });
 $('sndBtn').onclick = () => { audio(); setSound(!soundOn); };
+$('dFly').addEventListener('pointerdown', e => { e.preventDefault(); toggleFly(); });
 $('dMissile').addEventListener('pointerdown', e => { e.preventDefault(); if (G.tank) fireShell(); else fireMissile(); });
 $('dRadio').addEventListener('pointerdown', e => { e.preventDefault(); radioButton(); });
 setTimeout(() => { $('sndBtn').textContent = 'Sonido: ' + (soundOn ? 'Sí' : 'No'); }, 0);
@@ -2174,7 +2179,7 @@ function updateOfficers(dt, now) {
     } else idleHuman(ud, now);
     g.position.y += (groundY(g.position.x, g.position.z) - g.position.y) * Math.min(1, dt * 10);
     if (G.mode !== 'play') continue;
-    if (G.wanted >= 2 && dist < 38 && !G.inside && !G.plane && !PARA && !(ESC && ESC.phase !== 'wait')) {
+    if (G.wanted >= 2 && dist < 38 && !G.inside && !G.plane && !PARA && !(G.inCar && car.userData.flying) && !(ESC && ESC.phase !== 'wait')) {
       ud.shR.rotation.x = -1.5; ud.elR.rotation.x = -0.05; ud.shL.rotation.x = -1.3; ud.elL.rotation.x = -0.5;
       o.shootCd -= dt;
       if (o.shootCd <= 0) {
@@ -2240,7 +2245,7 @@ function updateCombat(dt, now) {
     // choque con tu auto
     if (G.inCar && dist < 3.4) { const nx = dx / (dist || 1), nz = dz / (dist || 1), push = (3.4 - dist) / 2; car.position.x += nx * push; car.position.z += nz * push; g.position.x -= nx * push; g.position.z -= nz * push; if (Math.abs(c.speed) > 6) { crashFX(car.position.x - nx * 1.7, car.position.z - nz * 1.7, Math.abs(c.speed)); damageCar(Math.abs(c.speed) * 0.7); car.userData.speed *= 0.5; } c.speed *= 0.3; }
     // disparos
-    if (G.wanted >= 2 && dist < 32 && !G.inside && !G.plane && !PARA && !(ESC && ESC.phase !== 'wait')) {
+    if (G.wanted >= 2 && dist < 32 && !G.inside && !G.plane && !PARA && !(G.inCar && car.userData.flying) && !(ESC && ESC.phase !== 'wait')) {
       c.shootCd -= dt;
       if (c.shootCd <= 0) { c.shootCd = 1 - G.wanted * 0.1 + Math.random() * 0.4; const from = new THREE.Vector3(g.position.x, 1.5, g.position.z), to = new THREE.Vector3(fp.x + (Math.random() - 0.5) * 1.5, fp.y + 1.2, fp.z + (Math.random() - 0.5) * 1.5); tracer(from, to, 0xfff0b0); gunSound(0.3); if (Math.random() < 0.45) { if (G.inCar) damageCar(3 + G.wanted); else hurtPlayer(6 + G.wanted * 2); } }
     }
@@ -2482,7 +2487,8 @@ function buildInterior(s, vip) {
   const M = imats(), g = new THREE.Group(), col = [], npcs = [], dyn = [];
   const cat = s.category;
   const kind = s.private ? s.private : vip ? 'vip' : s.id === 'hcpd-precinct-7' ? 'police' : s.id === 'heat-city-general' ? 'hospital' : cat === 'banco' ? 'bank' : cat === 'autos' ? 'showroom' : ['comida', 'bar', 'club_adulto'].includes(cat) ? 'venue' : cat === 'casino' ? 'casino' : cat === 'torre' ? 'tower' : 'shop';
-  const W = { tower: 22, penthouse: 22, casino: 24, mansion: 20, garage: 26, house: 18, vip: 12, bank: 22, showroom: 24, police: 24, venue: 18, hospital: 18, shop: 16 }[kind], D = { tower: 14, penthouse: 16, casino: 18, mansion: 14, garage: 16, house: 12, vip: 10, bank: 16, showroom: 16, police: 20, venue: 14, hospital: 14, shop: 12 }[kind], H = kind === 'mansion' ? MFH * 3 : kind === 'casino' || kind === 'tower' || kind === 'penthouse' ? 5.5 : kind === 'showroom' || kind === 'bank' ? 6 : kind === 'police' ? 4.6 : 4.2;
+  const VB = s.id === 'volta-motors';
+  const W = VB ? 36 : { tower: 22, penthouse: 22, casino: 24, mansion: 20, garage: 26, house: 18, vip: 12, bank: 22, showroom: 24, police: 24, venue: 18, hospital: 18, shop: 16 }[kind], D = VB ? 24 : { tower: 14, penthouse: 16, casino: 18, mansion: 14, garage: 16, house: 12, vip: 10, bank: 16, showroom: 16, police: 20, venue: 14, hospital: 14, shop: 12 }[kind], H = VB ? 7 : kind === 'mansion' ? MFH * 3 : kind === 'casino' || kind === 'tower' || kind === 'penthouse' ? 5.5 : kind === 'showroom' || kind === 'bank' ? 6 : kind === 'police' ? 4.6 : 4.2;
   const floorMat = kind === 'mansion' || kind === 'casino' || kind === 'tower' || kind === 'penthouse' ? M.marble : kind === 'house' ? M.wood : kind === 'vip' ? M.carpet : kind === 'bank' || kind === 'showroom' ? M.marble : kind === 'venue' && cat !== 'comida' ? M.wood : M.floor;
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), kind === 'police' ? concreteMat() : floorMat); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; fl.material.map && fl.material.map.repeat.set(W / 4, D / 4); g.add(fl);
   const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.ceil); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
@@ -2579,8 +2585,9 @@ function buildInterior(s, vip) {
       for (let i = 0; i < 4; i++) { const tx = -W / 2 + 3 + (i % 2) * 5, tz = 0.5 + Math.floor(i / 2) * 3.5; ibox(g, col, 1.2, 0.75, 1.2, tx, 0, tz, M.wood); for (const [dx, dz] of [[0.95, 0], [-0.95, 0]]) ibox(g, col, 0.45, 0.45, 0.45, tx + dx, 0, tz + dz, M.dark, false); if (Math.random() < 0.7) npcs.push(inPerson(randomPerson(), tx + 0.95, tz, -Math.PI / 2)); }
     }
   } else if (kind === 'showroom') {
-    const keys = s.id === 'keys-boat-club' ? ['lancha', 'jetski'] : ['moretti', 'valor'];
-    keys.forEach((k, i) => { const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.2, 40), M.metal); plat.position.set(-5 + i * 10, 0.1, 0); g.add(plat); const v = makeCar(['#ffd23f', '#b3122e'][i], false, k); v.position.set(-5 + i * 10, MODELS[k].kind === 'boat' ? 0.7 : 0.2, 0); v.rotation.y = 0.6; g.add(v); dyn.push({ spin: v }); col.push({ x: IN_X - 5 + i * 10, z: IN_Z, hw: 3, hd: 3 }); });
+    const keys = s.id === 'keys-boat-club' ? ['lancha', 'jetski'] : s.id === 'volta-motors' ? ['voltaS', 'voltaR', 'voltaX'] : ['moretti', 'valor'];
+    if (s.id === 'volta-motors') { const ring = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.06, 8, 48), new THREE.MeshBasicMaterial({ color: 0x5fd8ff, toneMapped: false })); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.25, 0); g.add(ring); for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(W - 2, 0.06, 0.2), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); l.position.set(0, H - 0.1, -D / 2 + 2 + i * (D - 4) / 5); g.add(l); } }
+    keys.forEach((k, i) => { if (s.id === 'volta-motors') { const x = (i - 1) * 10, v = makeCar(['#f2f2f2', '#b3122e', '#1d1d1d'][i], false, k); const pl = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.25, 48), M.marble); pl.position.set(x, 0.12, 0); g.add(pl); v.position.set(x, i === 1 ? 1.4 : 0.25, 0); v.rotation.y = 0.6; g.add(v); dyn.push({ spin: v }); col.push({ x: IN_X + x, z: IN_Z, hw: 3.2, hd: 3.2 }); if (i === 1 && v.userData.glow) v.userData.glow.opacity = 1; return; } const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.2, 40), M.metal); plat.position.set(-5 + i * 10, 0.1, 0); g.add(plat); const v = makeCar(['#ffd23f', '#b3122e'][i], false, k); v.position.set(-5 + i * 10, MODELS[k].kind === 'boat' ? 0.7 : 0.2, 0); v.rotation.y = 0.6; g.add(v); dyn.push({ spin: v }); col.push({ x: IN_X - 5 + i * 10, z: IN_Z, hw: 3, hd: 3 }); });
     ibox(g, col, 3, 0.8, 1.2, 0, 0, -D / 2 + 2.5, M.wood); counter = { x: 0, z: -D / 2 + 4 };
     npcs.push(inPerson(randomPerson(0x1f2f55), 0, -D / 2 + 1.6, 0));
   } else if (kind === 'bank') {
@@ -3794,6 +3801,39 @@ function updateHeli(dt, ix, iy) {
   let d = (g.rotation.y + Math.PI) - G.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!pointers.size) G.camYaw += d * Math.min(1, dt * 2);
   markDirty();
 }
+// ---------- Volta Roadster X: auto que vuela ----------
+function addThrusters(g) {
+  const glow = new THREE.MeshBasicMaterial({ color: 0x5fd8ff, toneMapped: false, transparent: true, opacity: 0 });
+  const th = []; for (const [x, z] of [[-0.8, 1.4], [0.8, 1.4], [-0.8, -1.4], [0.8, -1.4]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), glow); d.rotation.x = Math.PI / 2; d.position.set(x, 0.12, z); g.add(d); th.push(d); }
+  g.userData.thrusters = th; g.userData.glow = glow;
+}
+function toggleFly() {
+  const c = car.userData; if (!G.inCar || !MODELS[c.model].flyer) return;
+  if (!c.flying) { c.flying = true; c.vy = 5; toast('¡MODO VUELO! SHIFT / ARRIBA sube, ESPACIO / ABAJO baja, W/S avanza, A/D gira. H (o VOLAR) para volver a la ruta.', 6000); beep(220, 1.2, 'sawtooth', 0.04); removeCarCollider(car); }
+  else if (car.position.y - flyGround() < 3) { c.landing = true; toast('Aterrizando…', 1500); }
+  else toast('Bajá más cerca del piso para aterrizar.');
+}
+function flyGround() { const rt = roofTop(car.position.x, car.position.z, car.position.y + 0.3), water = inWater(car.position.x, car.position.z) && rt === null; return water ? 0 : Math.max(groundY(car.position.x, car.position.z), rt === null ? -1e9 : rt); }
+function updateFlyCar(dt, ix, iy) {
+  const c = car.userData, up = !!G.keys['shift'] || TD.up, down = !!G.keys[' '] || TD.down || c.landing;
+  c.vy += ((up ? 10 : down ? -8 : 0) - c.vy) * Math.min(1, dt * 2.2);
+  c.speed += ((iy * 70) - c.speed) * Math.min(1, dt * (iy ? 0.9 : 1.4));
+  car.rotation.y -= ix * dt * 1.5;
+  car.rotation.z += (ix * 0.2 - car.rotation.z) * Math.min(1, dt * 3); car.rotation.x += (-c.vy * 0.015 + c.speed * 0.002 - car.rotation.x) * Math.min(1, dt * 3);
+  car.position.x += Math.sin(car.rotation.y) * c.speed * dt; car.position.z += Math.cos(car.rotation.y) * c.speed * dt; car.position.y = Math.min(200, car.position.y + c.vy * dt);
+  for (const k of ['x', 'z']) if (Math.abs(car.position[k]) > 545) car.position[k] = Math.sign(car.position[k]) * 545;
+  for (const cl of colliders) if (cl.top !== undefined && (cl.hw > 2.5 || cl.hd > 2.5) && car.position.y < cl.top - 0.5 && Math.abs(car.position.x - cl.x) < cl.hw + 1.2 && Math.abs(car.position.z - cl.z) < cl.hd + 1.2) {
+    c.flying = false; c.landing = false; addFire(car.position.x, car.position.y, car.position.z); c.health = 0; explodeCar(); toast('¡Chocaste el Roadster contra un edificio!'); return;
+  }
+  const gy = flyGround();
+  if (car.position.y <= gy + 0.05) { car.position.y = gy; if (c.vy < -12) { explodeCar(); return; } if (inWater(car.position.x, car.position.z) && roofTop(car.position.x, car.position.z, car.position.y + 0.3) === null) { c.flying = false; explodeCar(); return; } if (c.landing || c.vy <= 0) { c.flying = false; c.landing = false; c.vy = 0; car.rotation.x = car.rotation.z = 0; toast('Aterrizaste. Modo ruta.', 2000); } }
+  c.glow.opacity = Math.min(1, 0.6 + Math.abs(c.vy) * 0.05);
+  if (Math.random() < dt * 20) puff(car.position.x + (Math.random() - 0.5) * 1.6, car.position.y - 0.1, car.position.z + (Math.random() - 0.5) * 2.4, 0x9fe8ff, 0.5);
+  c.wheels.forEach(w => { w.rotation.z += (Math.PI / 2 - w.rotation.z) * Math.min(1, dt * 4); });
+  player.position.copy(car.position);
+  if (engine && AC) { engine.o.frequency.value = 90 + Math.abs(c.speed) * 2; engine.g.gain.value = 0.05; }
+  markDirty();
+}
 function setIslandOwner(name) {
   GARAGE_S.name = `Garaje de ${name}`; HOUSE_S.name = `Casa de ${name}`;
   if (islandSign) { islandSign.material.map.dispose(); islandSign.material.map = islandSignTex(name); islandSign.material.needsUpdate = true; }
@@ -3916,6 +3956,7 @@ addEventListener('keydown', e => {
   if (k === 'escape') { if (G.mode === 'map') closeMap(); else if (G.mode === 'shop') closeShop(); else if (G.mode === 'phone') closePhone(); }
   if (k === ' ' && !G.inCar && G.mode === 'play' && !e.repeat) jump();
   if (k === 'r' && G.mode === 'play' && (G.inCar || G.plane)) radioButton();
+  if (k === 'h' && G.mode === 'play') toggleFly();
   if (k === 'e') { if (G.mode === 'shop') closeShop(); else if (G.mode === 'play') tryEnter(); }
   if (k === 'f' && G.mode === 'play') toggleCar();
   if (k === 'q' && G.mode === 'play') cycleWeapon();
@@ -4091,6 +4132,7 @@ function toggleCar() {
   if (!G.inCar && !G.plane) { const tk = nearTank(); if (tk) return enterTank(tk); }
   if (G.plane) return exitPlane();
   if (!G.inCar) { const pl = nearPlane(); if (pl) return enterPlane(pl); }
+  if (G.inCar && car.userData.flying) return toast('Aterrizá primero (H o ATERRIZAR).');
   if (G.inCar) { if (Math.abs(car.userData.speed) > 4) return bailOut(); exitCar(); return; }
   const n = nearestCar();
   if (!n) return toast('No hay ningún vehículo cerca. Acercate a un auto, moto o barco (F).');
@@ -4342,7 +4384,7 @@ function shopAction(s, a, i) {
     if (G.money < p) return toast('No te alcanza la plata');
     G.money -= p; SFX.buy();
     if (s.actions?.includes('comprar_propiedad')) { G.owned.push(s.id + ':' + item); const pr = refreshProps().find(x => x.key === s.id + ':' + item); if (pr) { saveNow(); closeShop(); setWaypoint(wpTo(item, pr.anchor)); toast(`¡Compraste ${item}! Te marqué la entrada en el GPS.`, 4500); return; } }
-    const buyModel = /superdeportiv/i.test(item) ? 'moretti' : /convertible/i.test(item) ? 'valor' : /suv/i.test(item) ? 'brennan' : /lancha|jet|yate|avioneta|helic|hangar|licencia|amarre/i.test(item) ? null : s.category === 'autos' && /tuning|motor|pintura|blindaje/i.test(item) ? null : null;
+    const buyModel = /volta aero/i.test(item) ? 'voltaS' : /volta terra/i.test(item) ? 'voltaX' : /roadster x/i.test(item) ? 'voltaR' : /superdeportiv/i.test(item) ? 'moretti' : /convertible/i.test(item) ? 'valor' : /suv/i.test(item) ? 'brennan' : /lancha|jet|yate|avioneta|helic|hangar|licencia|amarre/i.test(item) ? null : s.category === 'autos' && /tuning|motor|pintura|blindaje/i.test(item) ? null : null;
     if (buyModel) { giveCar(buyModel, ['#ffd23f', '#1e4fa3', '#e8e8e8', '#b3122e'][Math.floor(Math.random() * 4)]); toast(`Tu ${MODELS[buyModel].brand} ${MODELS[buyModel].name} nuevo te espera afuera`); }
     else if (/vip|reservado/i.test(item) && ['club_adulto', 'bar'].includes(s.category)) { saveNow(); closeShop(); enterVIP(s); return; }
     else if (!giveWeapon(s, item)) toast(`Compraste: ${item} · -${money(p)}`);
@@ -4649,7 +4691,7 @@ const TD = { gun: false, up: false, down: false, steer: 0, angle: 0, gas: false,
 })();
 function updateDriveUI(dt) {
   const show = (G.inCar || !!G.plane || !!G.tank) && G.mode === 'play';
-  $('drive').hidden = !show; document.body.classList.toggle('driving', show); $('dMissile').hidden = !((G.plane && (G.plane.userData.fighter || G.plane.userData.armed)) || G.tank); $('dMissile').textContent = G.tank ? 'CAÑÓN' : G.plane && G.plane.userData.armed ? 'COHETE' : 'MISIL'; $('dGun').hidden = !(G.plane && G.plane.userData.armed); { const hl = !!(G.plane && G.plane.userData.heli); $('dUp').hidden = $('dDown').hidden = !hl; $('dHand').hidden = hl; $('dRadio').hidden = hl; }
+  $('drive').hidden = !show; document.body.classList.toggle('driving', show); $('dMissile').hidden = !((G.plane && (G.plane.userData.fighter || G.plane.userData.armed)) || G.tank); $('dMissile').textContent = G.tank ? 'CAÑÓN' : G.plane && G.plane.userData.armed ? 'COHETE' : 'MISIL'; $('dGun').hidden = !(G.plane && G.plane.userData.armed); { const fc = G.inCar && car.userData.flying, hl = !!(G.plane && G.plane.userData.heli) || fc; $('dUp').hidden = $('dDown').hidden = !hl; $('dHand').hidden = hl; $('dRadio').hidden = hl; $('dFly').hidden = !(G.inCar && MODELS[car.userData.model].flyer); $('dFly').textContent = fc ? 'ATERRIZAR' : 'VOLAR'; }
   if (!show) { TD.gas = TD.brake = TD.hand = TD.up = TD.down = TD.gun = false; TD.angle = 0; return; }
   if (TD.id === null) TD.angle *= Math.pow(0.0005, dt);
   TD.steer = Math.max(-1, Math.min(1, TD.angle / 100));
@@ -4677,8 +4719,10 @@ function update(dt) {
   if (PARA) return updatePara(dt, ix, iy);
   updateCoast(dt);
   if (G.inCar && car.userData.boat) updatePlayerBoat(dt, ix, iy, run, brake, performance.now());
+  else if (G.inCar && car.userData.flying) updateFlyCar(dt, ix, iy);
   else if (G.inCar) {
     const c = car.userData, max = run ? 52 : 36;
+    if (c.wheels && c.glow) { c.glow.opacity *= 0.9; c.wheels.forEach(w => { w.rotation.z *= 0.85; }); }
     if (iy > 0) c.speed += (run ? 24 : 17) * dt * iy; else if (iy < 0) c.speed += (c.speed > 0 ? 32 : 12) * dt * iy; else c.speed *= (1 - 0.9 * dt);
     if (brake) c.speed *= (1 - 3 * dt);
     c.speed = Math.max(-12, Math.min(max, c.speed));

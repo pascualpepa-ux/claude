@@ -1027,6 +1027,36 @@
       "actions": [
         "ascensor"
       ]
+    },
+    {
+      "id": "volta-motors",
+      "name": "Volta Motors",
+      "category": "autos",
+      "zone": "downtown-blaze",
+      "position": {
+        "x": 600,
+        "y": 420
+      },
+      "icon": "car",
+      "hours": {
+        "open": "00:00",
+        "close": "24:00",
+        "always_open": true
+      },
+      "sells": [
+        "Volta Aero (sedán eléctrico)",
+        "Volta Terra (SUV eléctrico)",
+        "Volta Roadster X (vuela)"
+      ],
+      "prices": {
+        "Volta Aero (sedán eléctrico)": 45000,
+        "Volta Terra (SUV eléctrico)": 60000,
+        "Volta Roadster X (vuela)": 250000
+      },
+      "description": "Concesionaria gigante de autos eléctricos. La estrella: el Volta Roadster X, el primer auto que despega del piso.",
+      "actions": [
+        "comprar_auto"
+      ]
     }
   ]
 }
