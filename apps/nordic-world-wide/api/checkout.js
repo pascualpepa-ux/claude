@@ -117,6 +117,7 @@ module.exports = async function handler(req, res) {
       } : {}),
       "payment_intent_data[statement_descriptor_suffix]": "NORDIC",
       "metadata[tienda]": "nordicworldwide",
+      "metadata[lang]": lang,
       "payment_intent_data[metadata][pedido]": items.map((i) => i.qty + "x " + i.p.id + " " + i.talla).join(", ").slice(0, 490),
       "metadata[pedido]": items.map((i) => i.qty + "x " + i.p.id + " " + i.talla).join(", ").slice(0, 490)
     };

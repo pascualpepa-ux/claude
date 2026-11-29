@@ -1,5 +1,7 @@
 {
   "functions": {
-    "api/checkout.js": { "includeFiles": "js/products.js" }
+    "api/checkout.js": { "includeFiles": "js/products.js" },
+    "api/stripe-webhook.js": { "includeFiles": "js/{products,config}.js" },
+    "api/test-email.js": { "includeFiles": "js/config.js" }
   }
 }
