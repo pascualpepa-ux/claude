@@ -292,7 +292,7 @@ body.driving .touch, body.driving #help { display: none !important; }
     <path d="M -80 6 L -26 14 L -16 34 L 16 34 L 26 14 L 80 6" fill="none" stroke="#2a2533" stroke-width="16" stroke-linejoin="round"/><path d="M 0 34 L 0 82" stroke="#2a2533" stroke-width="16"/>
     <circle r="30" fill="#1c1826" stroke="#ff7a3d" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="15" fill="#ff7a3d">HC</text>
     <rect x="-5" y="-98" width="10" height="16" rx="3" fill="#ff7a3d"/></svg></div>
-  <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dFly" type="button" hidden>VOLAR</button><button id="dGun" type="button" hidden>DISPARAR</button><button id="dUp" type="button" hidden>ARRIBA</button><button id="dDown" type="button" hidden>ABAJO</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
+  <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dFly" type="button" hidden>VOLAR</button><button id="dBoost" type="button" hidden>BOOST</button><button id="dGun" type="button" hidden>DISPARAR</button><button id="dUp" type="button" hidden>ARRIBA</button><button id="dDown" type="button" hidden>ABAJO</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
 </div>
 <div id="toast" hidden></div>
 <div id="phone" hidden><div id="phoneScreen"></div></div>
@@ -3808,7 +3808,7 @@ function addThrusters(g) {
   g.userData.thrusters = th; g.userData.glow = glow;
 }
 function toggleFly() {
-  const c = car.userData; if (!G.inCar || !MODELS[c.model].flyer) return;
+  const c = car.userData; if (c.wall) return toast('Primero bajá o subí de la pared.'); if (!G.inCar || !MODELS[c.model].flyer) return;
   if (!c.flying) { c.flying = true; c.vy = 5; toast('¡MODO VUELO! SHIFT / ARRIBA sube, ESPACIO / ABAJO baja, W/S avanza, A/D gira. H (o VOLAR) para volver a la ruta.', 6000); beep(220, 1.2, 'sawtooth', 0.04); removeCarCollider(car); }
   else if (car.position.y - flyGround() < 3) { c.landing = true; toast('Aterrizando…', 1500); }
   else toast('Bajá más cerca del piso para aterrizar.');
@@ -3817,7 +3817,7 @@ function flyGround() { const rt = roofTop(car.position.x, car.position.z, car.po
 function updateFlyCar(dt, ix, iy) {
   const c = car.userData, up = !!G.keys['shift'] || TD.up, down = !!G.keys[' '] || TD.down || c.landing;
   c.vy += ((up ? 10 : down ? -8 : 0) - c.vy) * Math.min(1, dt * 2.2);
-  c.speed += ((iy * 70) - c.speed) * Math.min(1, dt * (iy ? 0.9 : 1.4));
+  const fb = G.keys['b'] || TD.boost; if (fb) { c.speed = Math.min(110, Math.max(c.speed, 0) + 28 * dt); boostFX(c); } else c.speed += ((iy * 70) - c.speed) * Math.min(1, dt * (iy ? 0.9 : 1.4));
   car.rotation.y -= ix * dt * 1.5;
   car.rotation.z += (ix * 0.2 - car.rotation.z) * Math.min(1, dt * 3); car.rotation.x += (-c.vy * 0.015 + c.speed * 0.002 - car.rotation.x) * Math.min(1, dt * 3);
   car.position.x += Math.sin(car.rotation.y) * c.speed * dt; car.position.z += Math.cos(car.rotation.y) * c.speed * dt; car.position.y = Math.min(200, car.position.y + c.vy * dt);
@@ -3832,6 +3832,41 @@ function updateFlyCar(dt, ix, iy) {
   c.wheels.forEach(w => { w.rotation.z += (Math.PI / 2 - w.rotation.z) * Math.min(1, dt * 4); });
   player.position.copy(car.position);
   if (engine && AC) { engine.o.frequency.value = 90 + Math.abs(c.speed) * 2; engine.g.gain.value = 0.05; }
+  markDirty();
+}
+// ---------- Roadster X: boost y manejar por las paredes ----------
+function boostFX(c) {
+  if (Math.random() < 0.7) { const b = new THREE.Vector3(0, 0.5, -2.4).applyEuler(car.rotation).add(car.position); puff(b.x, b.y, b.z, Math.random() < 0.5 ? 0x5fd8ff : 0xffffff, 0.6 + Math.random() * 0.4); }
+  if (!c.boostSnd && AC) { c.boostSnd = true; noiseHit(AC.currentTime, 0.9, 'bandpass', 1400, 0.12, 0.5); tone(AC.currentTime, 180, 0.8, 'sawtooth', 0.04, null, 720); setTimeout(() => { c.boostSnd = false; }, 900); }
+  G.shake = Math.max(G.shake || 0, 0.12);
+}
+function startWall(col) {
+  const c = car.userData, dx = car.position.x - col.x, dz = car.position.z - col.z, px = Math.abs(dx) - col.hw, pz = Math.abs(dz) - col.hd;
+  const n = px > pz ? new THREE.Vector3(Math.sign(dx), 0, 0) : new THREE.Vector3(0, 0, Math.sign(dz));
+  const plane = n.x ? col.x + n.x * col.hw : col.z + n.z * col.hd;
+  c.wall = { col, n, plane, top: col.top }; c.speed = Math.max(10, Math.abs(c.speed) * 0.8);
+  car.rotation.order = 'YXZ'; car.rotation.set(-Math.PI / 2, Math.atan2(-n.x, -n.z), 0);
+  if (n.x) car.position.x = plane + n.x * 0.08; else car.position.z = plane + n.z * 0.08;
+  car.position.y = Math.max(car.position.y, groundY(car.position.x, car.position.z)) + 0.8;
+  SFX.land(); toast('¡Pegado a la pared! W sube, S baja, A/D al costado. Arriba seguís por el techo.', 4000);
+}
+function updateWall(dt, ix, iy) {
+  const c = car.userData, W = c.wall, boost = G.keys['b'] || TD.boost;
+  const target = boost ? 32 : iy * 22; c.speed += (target - c.speed) * Math.min(1, dt * (boost ? 3 : 2));
+  if (boost) boostFX(c);
+  car.position.y += c.speed * dt;
+  const tx = -W.n.z, tz = W.n.x, side = -ix * 7 * dt; car.position.x += tx * side; car.position.z += tz * side;
+  if (W.n.x) car.position.z = Math.max(W.col.z - W.col.hd + 1, Math.min(W.col.z + W.col.hd - 1, car.position.z)); else car.position.x = Math.max(W.col.x - W.col.hw + 1, Math.min(W.col.x + W.col.hw - 1, car.position.x));
+  c.wheels.forEach(w => { w.children[0].rotation.x += c.speed * dt / 0.36; });
+  const gy = groundY(car.position.x - W.n.x * 0.5, car.position.z - W.n.z * 0.5) ;
+  if (car.position.y >= W.top) {   // llegaste al techo
+    car.position.set(car.position.x - W.n.x * 3, W.top, car.position.z - W.n.z * 3); car.rotation.set(0, Math.atan2(-W.n.x, -W.n.z), 0); car.rotation.order = 'XYZ'; c.wall = null; c.speed = Math.max(8, c.speed * 0.6);
+    toast('¡Arriba del edificio! Seguí manejando por el techo.', 2500);
+  } else if (car.position.y <= gy + 0.8 && c.speed < 0) {   // volviste a la calle
+    car.position.set(car.position.x + W.n.x * 2.6, gy, car.position.z + W.n.z * 2.6); car.rotation.set(0, Math.atan2(W.n.x, W.n.z), 0); car.rotation.order = 'XYZ'; c.wall = null; c.speed = 4;
+  }
+  player.position.copy(car.position);
+  if (engine && AC) { engine.o.frequency.value = 60 + Math.abs(c.speed) * 4; engine.g.gain.value = 0.07; }
   markDirty();
 }
 function setIslandOwner(name) {
@@ -4133,6 +4168,7 @@ function toggleCar() {
   if (G.plane) return exitPlane();
   if (!G.inCar) { const pl = nearPlane(); if (pl) return enterPlane(pl); }
   if (G.inCar && car.userData.flying) return toast('Aterrizá primero (H o ATERRIZAR).');
+  if (G.inCar && car.userData.wall) return toast('Bajá de la pared primero (S).');
   if (G.inCar) { if (Math.abs(car.userData.speed) > 4) return bailOut(); exitCar(); return; }
   const n = nearestCar();
   if (!n) return toast('No hay ningún vehículo cerca. Acercate a un auto, moto o barco (F).');
@@ -4674,7 +4710,7 @@ function loop(now) {
   if ((hudTick += dt) > 0.05 && G.user) { hudTick = 0; drawMinimap(); updateHUD(); if (G.heist) updateMissionHUD(); if (PH.open && PH.screen === 'home' && (G.phoneMin !== Math.floor(G.minutes))) { G.phoneMin = Math.floor(G.minutes); renderPhone(); } }
 }
 // controles de manejo en pantalla
-const TD = { gun: false, up: false, down: false, steer: 0, angle: 0, gas: false, brake: false, hand: false, id: null, base: 0, last: 0 };
+const TD = { boost: false, gun: false, up: false, down: false, steer: 0, angle: 0, gas: false, brake: false, hand: false, id: null, base: 0, last: 0 };
 (function setupDrive() {
   const wh = $('wheel'), ang = e => { const r = wh.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
   wh.addEventListener('pointerdown', e => { e.preventDefault(); wh.setPointerCapture(e.pointerId); TD.id = e.pointerId; TD.last = ang(e); });
@@ -4686,13 +4722,13 @@ const TD = { gun: false, up: false, down: false, steer: 0, angle: 0, gas: false,
     const off = () => { TD[key] = false; el.classList.remove('on'); };
     el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
   };
-  pedal($('pGas'), 'gas'); pedal($('pBrake'), 'brake'); pedal($('dHand'), 'hand'); pedal($('dUp'), 'up'); pedal($('dGun'), 'gun'); pedal($('dDown'), 'down');
+  pedal($('pGas'), 'gas'); pedal($('pBrake'), 'brake'); pedal($('dHand'), 'hand'); pedal($('dUp'), 'up'); pedal($('dGun'), 'gun'); pedal($('dBoost'), 'boost'); pedal($('dDown'), 'down');
   $('dExit').addEventListener('click', () => { if (G.mode === 'play' && (G.inCar || G.plane || G.tank)) toggleCar(); });
 })();
 function updateDriveUI(dt) {
   const show = (G.inCar || !!G.plane || !!G.tank) && G.mode === 'play';
-  $('drive').hidden = !show; document.body.classList.toggle('driving', show); $('dMissile').hidden = !((G.plane && (G.plane.userData.fighter || G.plane.userData.armed)) || G.tank); $('dMissile').textContent = G.tank ? 'CAÑÓN' : G.plane && G.plane.userData.armed ? 'COHETE' : 'MISIL'; $('dGun').hidden = !(G.plane && G.plane.userData.armed); { const fc = G.inCar && car.userData.flying, hl = !!(G.plane && G.plane.userData.heli) || fc; $('dUp').hidden = $('dDown').hidden = !hl; $('dHand').hidden = hl; $('dRadio').hidden = hl; $('dFly').hidden = !(G.inCar && MODELS[car.userData.model].flyer); $('dFly').textContent = fc ? 'ATERRIZAR' : 'VOLAR'; }
-  if (!show) { TD.gas = TD.brake = TD.hand = TD.up = TD.down = TD.gun = false; TD.angle = 0; return; }
+  $('drive').hidden = !show; document.body.classList.toggle('driving', show); $('dMissile').hidden = !((G.plane && (G.plane.userData.fighter || G.plane.userData.armed)) || G.tank); $('dMissile').textContent = G.tank ? 'CAÑÓN' : G.plane && G.plane.userData.armed ? 'COHETE' : 'MISIL'; $('dGun').hidden = !(G.plane && G.plane.userData.armed); { const fc = G.inCar && car.userData.flying, hl = !!(G.plane && G.plane.userData.heli) || fc; $('dUp').hidden = $('dDown').hidden = !hl; $('dHand').hidden = hl; $('dRadio').hidden = hl; $('dFly').hidden = !(G.inCar && MODELS[car.userData.model].flyer); $('dBoost').hidden = $('dFly').hidden; $('dFly').textContent = fc ? 'ATERRIZAR' : 'VOLAR'; }
+  if (!show) { TD.gas = TD.brake = TD.hand = TD.up = TD.down = TD.gun = TD.boost = false; TD.angle = 0; return; }
   if (TD.id === null) TD.angle *= Math.pow(0.0005, dt);
   TD.steer = Math.max(-1, Math.min(1, TD.angle / 100));
   $('wheelSvg').style.transform = `rotate(${TD.angle}deg)`;
@@ -4720,16 +4756,21 @@ function update(dt) {
   updateCoast(dt);
   if (G.inCar && car.userData.boat) updatePlayerBoat(dt, ix, iy, run, brake, performance.now());
   else if (G.inCar && car.userData.flying) updateFlyCar(dt, ix, iy);
+  else if (G.inCar && car.userData.wall) updateWall(dt, ix, iy);
   else if (G.inCar) {
-    const c = car.userData, max = run ? 52 : 36;
+    const c = car.userData, flyer = !!MODELS[c.model].flyer, boost = flyer && (G.keys['b'] || TD.boost), max = boost ? 70 : run ? 52 : 36;
     if (c.wheels && c.glow) { c.glow.opacity *= 0.9; c.wheels.forEach(w => { w.rotation.z *= 0.85; }); }
-    if (iy > 0) c.speed += (run ? 24 : 17) * dt * iy; else if (iy < 0) c.speed += (c.speed > 0 ? 32 : 12) * dt * iy; else c.speed *= (1 - 0.9 * dt);
-    if (brake) c.speed *= (1 - 3 * dt);
+    if (boost) { c.speed = Math.max(c.speed, 0) + (c.speed < 27.8 ? 28.5 : 14) * dt; boostFX(c); }   // 0 a 100 km/h en 1 segundo
+    else { if (iy > 0) c.speed += (run ? 24 : 17) * dt * iy; else if (iy < 0) c.speed += (c.speed > 0 ? 32 : 12) * dt * iy; else c.speed *= (1 - 0.9 * dt);
+    if (brake) c.speed *= (1 - 3 * dt); }   // 0 a 100 km/h en 1 segundo
     c.speed = Math.max(-12, Math.min(max, c.speed));
     const grip = brake ? 2.8 : 1.9;
     if (Math.abs(c.speed) > 0.3) car.rotation.y -= ix * dt * grip * Math.min(1, Math.abs(c.speed) / 8) * Math.sign(c.speed);
     const before = c.speed;
+    if (flyer) CHECK_Y = car.position.y;
     const hit = moveWithCollision(car, Math.sin(car.rotation.y) * c.speed * dt, Math.cos(car.rotation.y) * c.speed * dt, 1.5);
+    CHECK_Y = -1e9;
+    if (hit && flyer && !hit.water && !hit.car && hit.top !== undefined && (hit.hw > 2.5 || hit.hd > 2.5) && Math.abs(before) > 4) { startWall(hit); return; }
     if (hit) {
       const impact = Math.abs(before);
       if (hit.water) { c.speed = 0; if (impact > 6) toast('No podés manejar en el agua'); }
@@ -4737,7 +4778,8 @@ function update(dt) {
       else { c.speed = -before * 0.3; if (hit.car && impact > 3) { const hc = hit.car; hc.position.x += Math.sin(car.rotation.y) * impact * 0.06; hc.position.z += Math.cos(car.rotation.y) * impact * 0.06; hc.rotation.y += (Math.random() - 0.5) * impact * 0.02; hit.x = hc.position.x; hit.z = hc.position.z; hc.userData.health -= impact * 2; if (hc.userData.health < 0 && !hc.userData.wrecked) { hc.userData.wrecked = true; hc.userData.paint.color.multiplyScalar(0.25); burst(hc.position.x, 1, hc.position.z, 60, 15); } }
         if (impact > 4) { const fx = Math.sin(car.rotation.y), fz = Math.cos(car.rotation.y); crashFX(car.position.x + fx * 2.2, car.position.z + fz * 2.2, impact); damageCar(impact * 1.3); } }
     }
-    car.position.y = groundY(car.position.x, car.position.z);
+    { const gy0 = groundY(car.position.x, car.position.z), rt = flyer ? roofTop(car.position.x, car.position.z, car.position.y + 0.3) : null, gy = rt !== null ? Math.max(rt, gy0) : gy0;
+      if (car.position.y - gy > 0.6) { c.fallV = (c.fallV || 0) + 22 * dt; car.position.y = Math.max(gy, car.position.y - c.fallV * dt); if (car.position.y <= gy) { if (c.fallV > 20) damageCar((c.fallV - 20) * 4); crashSound(Math.min(10, c.fallV / 3)); c.fallV = 0; } } else { c.fallV = 0; car.position.y = gy; } }
     car.rotation.z += ((c.bike ? ix * Math.min(1, Math.abs(c.speed) / 18) * 0.5 : -ix * Math.min(1, Math.abs(c.speed) / 30) * 0.06) - car.rotation.z) * Math.min(1, dt * (c.bike ? 5 : 6));
     c.wheels.forEach((w, i) => { w.children[0].rotation.x += c.speed * dt / 0.36; if (i < (c.bike ? 1 : 2)) w.rotation.y = ix * -0.45; });
     if (c.health < 45 && Math.random() < dt * (c.health < 20 ? 14 : 5)) puff(car.position.x + Math.sin(car.rotation.y) * 1.8, 1.3, car.position.z + Math.cos(car.rotation.y) * 1.8, c.health < 20 ? 0x222222 : 0x777777, 1.3);
