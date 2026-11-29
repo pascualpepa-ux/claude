@@ -411,7 +411,7 @@ const dbReady = (window.claude && window.claude.use) ? window.claude.use('db').t
 const slugOf = name => name.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
 function profileData() {
   const p = G.inside ? { x: G.inside.wx, z: G.inside.wz + 1.5 } : focusPos();
-  return { name: G.user.name, money: Math.round(G.money), story: G.story, owned: G.owned, garage: (G.garage || []).slice(0, 8), job: !!G.job, dogDone: !!G.dogDone, chips: Math.round(G.chips || 0), vault: !!G.vault, airportIntro: !!G.airportIntro, char: G.char, mission: G.mission, mstep: G.mstep, sms: (G.sms || []).slice(0, 30), weapons: G.weapons, armor: Math.round(G.armor), carColor: G.carColor, carModel: G.carModel, carHealth: Math.round(car ? car.userData.health : 100), x: +p.x.toFixed(1), z: +p.z.toFixed(1), minutes: Math.round(G.minutes), updatedAt: Date.now() };
+  return { name: G.user.name, money: Math.round(G.money), story: G.story, owned: G.owned, garage: (G.garage || []).slice(0, 8), job: !!G.job, dogDone: !!G.dogDone, chips: Math.round(G.chips || 0), vault: !!G.vault, myCars: (G.myCars || []).slice(0, 12), airportIntro: !!G.airportIntro, char: G.char, mission: G.mission, mstep: G.mstep, sms: (G.sms || []).slice(0, 30), weapons: G.weapons, armor: Math.round(G.armor), carColor: G.carColor, carModel: G.carModel, carHealth: Math.round(car ? car.userData.health : 100), x: +p.x.toFixed(1), z: +p.z.toFixed(1), minutes: Math.round(G.minutes), updatedAt: Date.now() };
 }
 function setSaveState(t) { $('saveState').textContent = t; }
 let saving = false, saveAgain = false;
@@ -2343,9 +2343,10 @@ function dialog(id) {
       lines: lucy ? ['Lucy: "Estoy acá al lado, ¿qué pasa?"'] : ['Lucy: "¿Qué onda, socio? ¿Salimos a hacer ruido?"'],
       opts: lucy ? [{ label: 'Volvé al escondite', run: () => { removeLucy(); return 'Lucy se fue al escondite'; } }] : [{ label: 'Vení a buscarme', disabled: G.inCar, run: () => { spawnLucy(player.position.x + 2, player.position.z + 2); return 'Lucy llegó: te sigue y te cubre'; } }] };
     case 'meca': return {
-      lines: ['Mecánico: "Rust & Chrome, ¿qué necesitás?"', 'Mecánico: "Te llevo tu auto a donde estés. Si querés, sale arreglado."'],
+      lines: ['Mecánico: "Rust & Chrome, ¿qué necesitás?"', (G.myCars || []).length ? 'Mecánico: "Te llevo el auto que manejabas, o cualquiera de los que compraste."' : 'Mecánico: "Te llevo tu auto a donde estés. Si querés, sale arreglado."'],
       opts: [{ label: 'Traeme el auto · $250', disabled: G.inCar || !fee(250) || car.userData.boat, run: () => { deliverCar(false); G.money -= 250; return 'Tu auto te espera en la esquina más cercana'; } },
-             { label: 'Traémelo arreglado · $600', disabled: G.inCar || !fee(600) || car.userData.boat, run: () => { deliverCar(true); G.money -= 600; return 'Auto reparado y entregado en la esquina'; } }] };
+             { label: 'Traémelo arreglado · $600', disabled: G.inCar || !fee(600) || car.userData.boat, run: () => { deliverCar(true); G.money -= 600; return 'Auto reparado y entregado en la esquina'; } }]
+        .concat((G.myCars || []).map(mc => ({ label: `Traeme mi ${MODELS[mc.model].brand} ${MODELS[mc.model].name} · $250`, disabled: G.inCar || !fee(250), run: () => { G.money -= 250; giveCar(mc.model, mc.color); setWaypoint(wpTo('Tu ' + MODELS[mc.model].name, car)); saveNow(); return `Tu ${MODELS[mc.model].brand} ${MODELS[mc.model].name} te espera en la esquina`; } }))) };
     case 'taxi': {
       const w = G.waypoint, d = w ? Math.round(Math.hypot(w.wx - player.position.x, w.wz - player.position.z)) : 0, cost = 20 + Math.round(d * 0.6);
       return { lines: ['Taxi Sakura: "Buenas, ¿a dónde lo llevo?"', w ? `Taxi Sakura: "${w.name}, ${d} metros. Le sale ${money(cost)}."` : 'Taxi Sakura: "Marque un destino en el mapa y me vuelve a llamar."'],
@@ -4069,7 +4070,7 @@ $('loginForm').addEventListener('submit', async e => {
   if ((G.pickChar || 'mateo') !== G.char) setCharacter(G.pickChar || 'mateo');
   let spawn = W2M(450, 460);
   if (data) {
-    G.money = Number(data.money) || 0; G.story = data.story || 0; G.owned = Array.isArray(data.owned) ? data.owned : []; G.job = data.job !== undefined ? !!data.job : (data.mstep || 0) > 0; G.dogDone = !!data.dogDone; G.chips = Number(data.chips) || 0; G.vault = !!data.vault; G.airportIntro = !!data.airportIntro; G.sms = Array.isArray(data.sms) ? data.sms.filter(m => m && typeof m.text === 'string').slice(0, 30) : []; G.mission = data.mission || 0; G.mstep = data.mstep || 0; if (data.mstep === undefined && G.mission >= 1) { G.mstep = G.mission === 1 ? 1 : 0; G.mission = G.mission === 1 ? 0 : 1; } G.carColor = data.carColor || '#ff3d8b'; G.carModel = MODELS[data.carModel] ? data.carModel : 'sakura';
+    G.money = Number(data.money) || 0; G.story = data.story || 0; G.owned = Array.isArray(data.owned) ? data.owned : []; G.job = data.job !== undefined ? !!data.job : (data.mstep || 0) > 0; G.dogDone = !!data.dogDone; G.chips = Number(data.chips) || 0; G.vault = !!data.vault; G.myCars = Array.isArray(data.myCars) ? data.myCars.filter(x => x && MODELS[x.model]) : []; G.airportIntro = !!data.airportIntro; G.sms = Array.isArray(data.sms) ? data.sms.filter(m => m && typeof m.text === 'string').slice(0, 30) : []; G.mission = data.mission || 0; G.mstep = data.mstep || 0; if (data.mstep === undefined && G.mission >= 1) { G.mstep = G.mission === 1 ? 1 : 0; G.mission = G.mission === 1 ? 0 : 1; } G.carColor = data.carColor || '#ff3d8b'; G.carModel = MODELS[data.carModel] ? data.carModel : 'sakura';
     if (data.weapons && typeof data.weapons === 'object') for (const k in data.weapons) if (WEAPONS[k]) G.weapons[k] = Math.max(0, Number(data.weapons[k]) || 0);
     G.armor = Math.min(100, Number(data.armor) || 0);
     G.garage = Array.isArray(data.garage) ? data.garage.filter(e => e && MODELS[e.model] && MODELS[e.model].kind !== 'boat' && /^#[0-9a-f]{6}$/i.test(e.color)).slice(0, 8) : [];
@@ -4421,7 +4422,7 @@ function shopAction(s, a, i) {
     G.money -= p; SFX.buy();
     if (s.actions?.includes('comprar_propiedad')) { G.owned.push(s.id + ':' + item); const pr = refreshProps().find(x => x.key === s.id + ':' + item); if (pr) { saveNow(); closeShop(); setWaypoint(wpTo(item, pr.anchor)); toast(`¡Compraste ${item}! Te marqué la entrada en el GPS.`, 4500); return; } }
     const buyModel = /volta aero/i.test(item) ? 'voltaS' : /volta terra/i.test(item) ? 'voltaX' : /roadster x/i.test(item) ? 'voltaR' : /superdeportiv/i.test(item) ? 'moretti' : /convertible/i.test(item) ? 'valor' : /suv/i.test(item) ? 'brennan' : /lancha|jet|yate|avioneta|helic|hangar|licencia|amarre/i.test(item) ? null : s.category === 'autos' && /tuning|motor|pintura|blindaje/i.test(item) ? null : null;
-    if (buyModel) { giveCar(buyModel, ['#ffd23f', '#1e4fa3', '#e8e8e8', '#b3122e'][Math.floor(Math.random() * 4)]); toast(`Tu ${MODELS[buyModel].brand} ${MODELS[buyModel].name} nuevo te espera afuera`); }
+    if (buyModel) { const col0 = ['#ffd23f', '#1e4fa3', '#e8e8e8', '#b3122e'][Math.floor(Math.random() * 4)]; G.myCars = (G.myCars || []).filter(x => x.model !== buyModel); G.myCars.push({ model: buyModel, color: col0 }); giveCar(buyModel, col0); toast(`Tu ${MODELS[buyModel].brand} ${MODELS[buyModel].name} nuevo te espera afuera`); }
     else if (/vip|reservado/i.test(item) && ['club_adulto', 'bar'].includes(s.category)) { saveNow(); closeShop(); enterVIP(s); return; }
     else if (!giveWeapon(s, item)) toast(`Compraste: ${item} · -${money(p)}`);
     saveNow(); renderShop(s);
