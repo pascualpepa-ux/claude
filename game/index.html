@@ -350,7 +350,6 @@ body.driving .touch, body.driving #help { display: none !important; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (() => {
 'use strict';
@@ -629,7 +628,7 @@ function init(data) {
   [mapCanvas] = cnv(TEX); drawMap2D(mapCanvas.getContext('2d'));
   try { build3D(); } catch (e) { console.error(e); $('loading').hidden = true; const er = $('err'); er.hidden = false; er.textContent = 'Tu navegador no pudo iniciar los gráficos 3D. Probá con Chrome o Edge actualizados.'; return; }
   buildMapUI();
-  buildTraffic(); buildParked(); buildPeds(); spawnArmored(); buildPort(); buildPrivateIsland(); buildAirport(); buildIslandFleet(); buildBase(); buildHelis(); loadDancer();
+  buildTraffic(); buildParked(); buildPeds(); spawnArmored(); buildPort(); buildPrivateIsland(); buildAirport(); buildIslandFleet(); buildBase(); buildHelis();
   $('loading').hidden = true;
   showLogin();
   requestAnimationFrame(loop);
@@ -1504,8 +1503,7 @@ function radioStep(S, step, t, dest) {
 }
 function updateRadio() {
   if (!AC || !audioBus()) return;
-  const nearDancer = DANCER.g && !G.inside && Math.hypot(player.position.x - DANCER.g.position.x, player.position.z - DANCER.g.position.z) < 25;
-  const club = nearDancer || interior && (interior.kind === 'vip' || interior.kind === 'casino' || (interior.kind === 'venue' && G.inside && G.inside.category !== 'comida'));
+  const club = interior && (interior.kind === 'vip' || interior.kind === 'casino' || (interior.kind === 'venue' && G.inside && G.inside.category !== 'comida'));
   const want = (RADIO.on && (G.inCar && !car.userData.boat || G.plane)) || club;
   if (!RADIO.out) { RADIO.out = AC.createGain(); RADIO.out.gain.value = 0; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; RADIO.out.connect(f).connect(MASTER); RADIO.filter = f; }
   RADIO.out.gain.setTargetAtTime(want ? (club ? 0.55 : 0.4) : 0, AC.currentTime, 0.2);
@@ -3769,37 +3767,6 @@ function updateHeli(dt, ix, iy) {
   let d = (g.rotation.y + Math.PI) - G.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!pointers.size) G.camYaw += d * Math.min(1, dt * 2);
   markDirty();
 }
-// ---------- El Bailarín: personaje escaneado en 3D que baila en la puerta de Club Ember ----------
-const DANCER = { g: null, t: 0, talk: 0, partyT: 0 };
-function loadDancer() {
-  if (!THREE.GLTFLoader) return;
-  const club = G.stores.find(x => x.id === 'club-ember'); if (!club) return;
-  new THREE.GLTFLoader().load('bailarin.gltf.json', gl => {
-    const g = new THREE.Group(), m = gl.scene;
-    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = 0.25; if (o.material.map) o.material.map.encoding = THREE.sRGBEncoding; o.material.needsUpdate = true; } } });
-    g.add(m); const x = club.wx + 5, z = club.wz + 1.5; g.position.set(x, groundY(x, z), z); g.rotation.y = 0; scene.add(g);
-    const spot = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), new THREE.MeshBasicMaterial({ color: 0xff3d8b, transparent: true, opacity: 0.35, toneMapped: false, depthWrite: false })); spot.rotation.x = -Math.PI / 2; spot.position.set(x, g.position.y + 0.03, z); scene.add(spot);
-    colliders.push({ x, z, hw: 0.35, hd: 0.35 });
-    DANCER.g = g; DANCER.m = m; DANCER.spot = spot; DANCER.base = g.position.y;
-    const pl = PLACES.find(q => q.id === 'dancer'); if (pl) { pl.wx = x; pl.wz = z; const mm = M2W(x, z); pl.mx = mm.mx; pl.my = mm.my; }
-  }, undefined, () => {});
-}
-function updateDancer(dt, now) {
-  const D = DANCER; if (!D.g) return;
-  const d = Math.hypot(player.position.x - D.g.position.x, player.position.z - D.g.position.z); if (d > 160 || G.inside) return;
-  D.t += dt; const b = D.t * (96 / 60) * Math.PI;   // a 96 bpm, como Calor FM
-  D.m.position.y = Math.abs(Math.sin(b)) * 0.09; D.m.rotation.z = Math.sin(b) * 0.07; D.m.rotation.x = Math.sin(b * 0.5) * 0.03;
-  const cyc = D.t % 8; D.g.rotation.y = cyc < 6.8 ? Math.sin(D.t * 0.9) * 0.6 : (cyc - 6.8) / 1.2 * Math.PI * 2;
-  D.spot.material.color.setHSL((now / 2500) % 1, 0.9, 0.55);
-  if (D.partyT > 0) { D.partyT -= dt; const ud = player.userData; ud.shL.rotation.x = ud.shR.rotation.x = -2.4 + Math.sin(b) * 0.4; ud.body.position.y = Math.abs(Math.sin(b)) * 0.1; player.rotation.y += dt * 1.5; if (D.partyT <= 0) standPose(ud); }
-}
-function dancerPrompt() { if (!DANCER.g || G.inCar || G.plane || G.tank || G.inside) return null; const p = player.position; return Math.hypot(p.x - DANCER.g.position.x, p.z - DANCER.g.position.z) < 2.6 ? { kind: 'dancer', text: 'Hablar con El Bailarín' } : null; }
-const DANCER_LINES = ['El Bailarín: "¡Eh! ¿Venís a bailar o a mirar? Dale, movete."', 'El Bailarín: "En Club Ember la noche no termina nunca."', 'El Bailarín: "Si te persigue la policía, la Capitana Vega te saca en avión. Yo no vi nada."', 'El Bailarín: "Dicen que en la Torre Heat hay una bóveda… el código tiene que ver con la ciudad."', 'El Bailarín: "¡Eso! ¡Así se baila en Heat City!"'];
-function talkDancer() {
-  toast(DANCER_LINES[DANCER.talk++ % DANCER_LINES.length], 4500);
-  DANCER.partyT = 6; if (!RADIO.on || RADIO.st !== 1) { /* suena Calor FM aunque estés a pie */ }
-  if (AC) { const t = AC.currentTime; [523, 659, 784].forEach((f, i) => tone(t + i * 0.1, f, 0.3, 'triangle', 0.04)); }
-}
 function setIslandOwner(name) {
   GARAGE_S.name = `Garaje de ${name}`; HOUSE_S.name = `Casa de ${name}`;
   if (islandSign) { islandSign.material.map.dispose(); islandSign.material.map = islandSignTex(name); islandSign.material.needsUpdate = true; }
@@ -3809,7 +3776,6 @@ function islandPrompt() {
   const pp = propPrompt(); if (pp) return pp;
   const dp = dogPrompt(); if (dp) return dp;
   const sp2 = slidePrompt(); if (sp2) return sp2;
-  const dz = dancerPrompt(); if (dz) return dz;
   const ep = escapePrompt(); if (ep) return ep;
   if (!G.inCar && !G.plane && !G.tank && !G.inside) { const tk = nearTank(); if (tk) return { kind: 'tank', text: 'Subirte al tanque (F o E)' }; }
   if (!G.inCar && !G.plane && !G.inside) { const pl = nearPlane(); if (pl) return { kind: 'plane', text: pl.userData.own ? 'Subir a tu jet privado (F o E)' : `Robar ${PLANES[pl.userData.plane].brand} ${PLANES[pl.userData.plane].name} (F o E)` }; }
@@ -4040,7 +4006,7 @@ function tryEnter() {
   if (G.tank) return exitTank();
   if (G.plane) return exitPlane();
   const isp = islandPrompt();
-  if (isp) { if (isp.kind === 'sail') return sailFerry(); if (isp.kind === 'back') { if (G.wanted > 0) return toast('Primero perdé a la policía.'); return ferry('ciudad'); } if (isp.kind === 'store') return storeCarInGarage(); if (isp.kind === 'garage') return startElev(-1, false); if (isp.kind === 'house') return enterInterior(HOUSE_S); if (isp.kind === 'prop') return enterInterior(isp.s); if (isp.kind === 'dogride') return boardDog(); if (isp.kind === 'dogchest') return openDogChest(); if (isp.kind === 'escplane') return boardEscape(); if (isp.kind === 'slide') return startSlide(isp.sl); if (isp.kind === 'dancer') return talkDancer(); if (isp.kind === 'plane' || isp.kind === 'tank') return toggleCar(); }
+  if (isp) { if (isp.kind === 'sail') return sailFerry(); if (isp.kind === 'back') { if (G.wanted > 0) return toast('Primero perdé a la policía.'); return ferry('ciudad'); } if (isp.kind === 'store') return storeCarInGarage(); if (isp.kind === 'garage') return startElev(-1, false); if (isp.kind === 'house') return enterInterior(HOUSE_S); if (isp.kind === 'prop') return enterInterior(isp.s); if (isp.kind === 'dogride') return boardDog(); if (isp.kind === 'dogchest') return openDogChest(); if (isp.kind === 'escplane') return boardEscape(); if (isp.kind === 'slide') return startSlide(isp.sl); if (isp.kind === 'plane' || isp.kind === 'tank') return toggleCar(); }
   if (G.inCar) return toast('Bajate del auto para entrar (F)');
   if (G.inside) {
     const ip = interiorPrompt();
@@ -4483,7 +4449,6 @@ function buildMapUI() {
 }
 const PLACES = [
   { id: 'airport', place: true, name: 'Aeropuerto Heat City Intl.', color: '#9fe8ff', glyph: '✈', zone: 'Isla del aeropuerto', mx: 1075, my: 300, wx: 444, wz: -160, description: 'Pista, terminal, hangar y torre de control. Hay avionetas y un jet para robar, y ahí te espera el avión de escape de la Capitana Vega.', tags: 'aeropuerto avion avión jet avioneta vuelo pista' },
-  { id: 'dancer', place: true, name: 'El Bailarín', color: '#ff3d8b', glyph: '♪', zone: 'Downtown Blaze · Club Ember', mx: 527, my: 625, wx: 0, wz: 0, description: 'Un bailarín escaneado en 3D que no para de bailar en la puerta de Club Ember. Hablale y bailá con él.', tags: 'bailarin bailarín baile club musica música' },
   { id: 'base', place: true, name: 'Base militar', color: '#8fa060', glyph: '★', zone: 'Isla al oeste', mx: -105, my: 620, wx: -425, wz: 96, description: 'Zona restringida: cazas F-19 con misiles, tanques y soldados. Si entrás, te ganás 3 estrellas. Cruzá el puente al oeste de Sunset Strip.', tags: 'base militar caza avion avión jet misil tanque ejercito ejército' },
   { id: 'myisland', place: true, name: 'Tu isla privada', color: '#3ddcd0', glyph: '⌂', zone: 'Mar abierto', mx: 1125, my: 875, wx: 499.5, wz: 323, description: 'Tu mansión con parque acuático, garaje con montacargas, yate, jet ski y jet privado. Se llega en barco (Capitán Nico) o en avión.', tags: 'isla mansion mansión yate jet ski casa garaje' }
 ];
@@ -4626,7 +4591,7 @@ function loop(now) {
   try {
   if (G.mode === 'play' || G.mode === 'map' || G.mode === 'shop' || G.mode === 'dead' || G.mode === 'phone') { G.minutes = (G.minutes + dt) % 1440; if (G.heistCooldown > 0) G.heistCooldown -= dt; }
   if (G.mode === 'play') update(dt);
-  if (G.mode !== 'boot') { updateTraffic(dt); updatePeds(dt, now); updateCombat(dt, now); if (G.mode === 'play') { checkMission(dt); updateHeist(dt); updateLucy(dt, now); updateVictims(dt, now); updateCash(dt, now); updateBoats(dt, now); updateDog(dt, now); if (ESC) updateEscape(dt); if (ghosts.length) updateGhosts(dt); if (FIRES.length) updateFires(dt); updateDancer(dt, now); if (missiles.length) updateMissiles(dt); if (G.mode === 'play') updateBase(dt); if (G.waypoint && G.waypoint.follow) { const f = G.waypoint.follow.position; G.waypoint.wx = f.x; G.waypoint.wz = f.z; const mm = M2W(f.x, f.z); G.waypoint.mx = mm.mx; G.waypoint.my = mm.my; beam.position.set(f.x, 80, f.z); } } if (G.mode === 'play') { if (G.inCar) { carVsTraffic(); carVsPeds(); } else if (!G.plane && !PARA && !G.tank) pedVsTraffic(); } }
+  if (G.mode !== 'boot') { updateTraffic(dt); updatePeds(dt, now); updateCombat(dt, now); if (G.mode === 'play') { checkMission(dt); updateHeist(dt); updateLucy(dt, now); updateVictims(dt, now); updateCash(dt, now); updateBoats(dt, now); updateDog(dt, now); if (ESC) updateEscape(dt); if (ghosts.length) updateGhosts(dt); if (FIRES.length) updateFires(dt); if (missiles.length) updateMissiles(dt); if (G.mode === 'play') updateBase(dt); if (G.waypoint && G.waypoint.follow) { const f = G.waypoint.follow.position; G.waypoint.wx = f.x; G.waypoint.wz = f.z; const mm = M2W(f.x, f.z); G.waypoint.mx = mm.mx; G.waypoint.my = mm.my; beam.position.set(f.x, 80, f.z); } } if (G.mode === 'play') { if (G.inCar) { carVsTraffic(); carVsPeds(); } else if (!G.plane && !PARA && !G.tank) pedVsTraffic(); } }
   updateSparks(dt); updateSmoke(dt); if (AC && G.user) { updateAmbience(dt, now); updateRadio(); }
   if ((skyTick += dt) > 0.5) { skyTick = 0; updateSky(false); }
   if (G.inside) updateInterior(dt, now); else { scene.fog.density = (G.plane && G.plane.userData.air) || PARA ? 0.0007 : 0.0011; if (inLights[0] && inLights[0].intensity) inLights.forEach(l => l.intensity = 0); }
