@@ -1687,11 +1687,13 @@ function carVsPeds() {
 // ---------- choques ----------
 function damageCar(amount) {
   const u = car.userData; if (u.wrecked) return;
+  if (MODELS[u.model] && MODELS[u.model].flyer) { u.health = 100; return; }   // el Roadster X es indestructible
   u.health = Math.max(0, u.health - amount);
   if (u.health <= 0) explodeCar();
   markDirty();
 }
 function explodeCar() {
+  if (MODELS[car.userData.model] && MODELS[car.userData.model].flyer) { car.userData.health = 100; return; }
   const u = car.userData; u.wrecked = true; u.speed = 0;
   const p = car.position;
   burst(p.x, 1, p.z, 120, 22); for (let i = 0; i < 12; i++) puff(p.x + (Math.random() - 0.5) * 3, 1 + Math.random() * 2, p.z + (Math.random() - 0.5) * 3, i < 5 ? 0xff7a1a : 0x222222, 3 + Math.random() * 3);
@@ -1931,7 +1933,7 @@ function killPed(p, dir) {
   crime(1); alarmPeds(p.g.position, 40);
 }
 function blowVehicle(g) {
-  const u = g.userData; if (u.wrecked) return; u.wrecked = true;
+  const u = g.userData; if (u.wrecked) return; if (MODELS[u.model] && MODELS[u.model].flyer) return; u.wrecked = true;
   burst(g.position.x, 1, g.position.z, 90, 18); for (let i = 0; i < 8; i++) puff(g.position.x + (Math.random() - 0.5) * 3, 1 + Math.random() * 2, g.position.z + (Math.random() - 0.5) * 3, i < 4 ? 0xff7a1a : 0x222222, 3 + Math.random() * 2);
   u.paint.color.set(0x1c1c1c); u.paint.clearcoat = 0; crashSound(28); G.shake = Math.min(1.2, G.shake + 0.6);
   if (g.userData.rider) { g.remove(g.userData.rider); g.userData.rider = null; }
@@ -3824,10 +3826,12 @@ function updateFlyCar(dt, ix, iy) {
   car.position.x += Math.sin(car.rotation.y) * c.speed * dt; car.position.z += Math.cos(car.rotation.y) * c.speed * dt; car.position.y = Math.min(200, car.position.y + c.vy * dt);
   for (const k of ['x', 'z']) if (Math.abs(car.position[k]) > 545) car.position[k] = Math.sign(car.position[k]) * 545;
   for (const cl of colliders) if (cl.top !== undefined && (cl.hw > 2.5 || cl.hd > 2.5) && car.position.y < cl.top - 0.5 && Math.abs(car.position.x - cl.x) < cl.hw + 1.2 && Math.abs(car.position.z - cl.z) < cl.hd + 1.2) {
-    c.flying = false; c.landing = false; addFire(car.position.x, car.position.y, car.position.z); c.health = 0; explodeCar(); toast('¡Chocaste el Roadster contra un edificio!'); return;
+    const bx = car.position.x - cl.x, bz = car.position.z - cl.z; if (Math.abs(bx) - cl.hw > Math.abs(bz) - cl.hd) car.position.x = cl.x + Math.sign(bx) * (cl.hw + 1.3); else car.position.z = cl.z + Math.sign(bz) * (cl.hd + 1.3);
+    c.speed = -c.speed * 0.3; crashSound(6); G.shake = 0.6; break;
   }
   const gy = flyGround();
-  if (car.position.y <= gy + 0.05) { car.position.y = gy; if (c.vy < -12) { explodeCar(); return; } if (inWater(car.position.x, car.position.z) && roofTop(car.position.x, car.position.z, car.position.y + 0.3) === null) { c.flying = false; explodeCar(); return; } if (c.landing || c.vy <= 0) { c.flying = false; c.landing = false; c.vy = 0; car.rotation.x = car.rotation.z = 0; toast('Aterrizaste. Modo ruta.', 2000); } }
+  if (inWater(car.position.x, car.position.z) && roofTop(car.position.x, car.position.z, car.position.y + 0.3) === null && car.position.y < 1.2) { car.position.y = 1.2; if (c.vy < 0) c.vy = 0; if (c.landing) { c.landing = false; toast('No podés aterrizar en el agua: el Roadster flota en el aire.', 2500); } }
+  else if (car.position.y <= gy + 0.05) { car.position.y = gy; if (c.vy < -12) { crashSound(5); G.shake = 0.5; } if (c.landing || c.vy <= 0) { c.flying = false; c.landing = false; c.vy = 0; car.rotation.x = car.rotation.z = 0; toast('Aterrizaste. Modo ruta.', 2000); } }
   c.glow.opacity = Math.min(1, 0.6 + Math.abs(c.vy) * 0.05);
   if (Math.random() < dt * 20) puff(car.position.x + (Math.random() - 0.5) * 1.6, car.position.y - 0.1, car.position.z + (Math.random() - 0.5) * 2.4, 0x9fe8ff, 0.5);
   c.wheels.forEach(w => { w.rotation.z += (Math.PI / 2 - w.rotation.z) * Math.min(1, dt * 4); });
