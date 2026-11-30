@@ -172,7 +172,7 @@
     banner(t("pay.ok"), true);
     var flag = "nww-notified-" + sid;
     try { if (localStorage.getItem(flag)) return; } catch (e) {}
-    fetch("/api/checkout?session_id=" + encodeURIComponent(sid))
+    fetch("/api/checkout?notify=1&session_id=" + encodeURIComponent(sid))
       .then(function (r) { return r.json(); })
       .then(function (o) {
         if (!o || !o.paid) return;

@@ -9,6 +9,7 @@
    Envío: 4,99 € por pedido, siempre (sin envío gratis). Solo España. */
 const { findProduct } = require("./_catalog");
 const { readBody, send } = require("./_lib");
+const { sendConfirmation } = require("./_mail");
 
 // .trim(): si al pegar la clave en Vercel se coló un salto de línea o espacio, se quita.
 const SECRET = () => (process.env.STRIPE_SECRET_KEY || "").trim();
@@ -72,7 +73,33 @@ module.exports = async function handler(req, res) {
       const s = await stripe("/checkout/sessions/" + encodeURIComponent(id) + "?expand[]=line_items");
       const ship = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
       const a = ship.address || {};
+      const direccion = [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(" "), a.state, a.country].filter(Boolean).join(", ");
+
+      // Email de confirmación al cliente cuando vuelve a la web tras pagar (sin webhook).
+      // Solo una vez por navegador (la web lo pide una vez) y solo en la primera hora tras el pago.
+      // Si hay webhook configurado (STRIPE_WEBHOOK_SECRET), lo manda el webhook y aquí no.
+      let emailSent = false;
+      if (s.payment_status === "paid" && q.notify === "1" && !process.env.STRIPE_WEBHOOK_SECRET &&
+          Date.now() / 1000 - (s.created || 0) < 3600 && s.customer_details && s.customer_details.email) {
+        try {
+          const ids = String((s.metadata && s.metadata.pedido) || "").split(",").map((x) => (x.trim().match(/^\d+x ([a-z0-9-]+)/) || [])[1]);
+          await sendConfirmation({
+            lang: (s.metadata && s.metadata.lang) === "en" ? "en" : "es",
+            id: s.id, email: s.customer_details.email,
+            nombre: ship.name || s.customer_details.name || "", direccion,
+            items: ((s.line_items && s.line_items.data) || []).map((li, n) => {
+              const p = ids[n] && findProduct(ids[n]); const foto = p && p.fotos && p.fotos[0];
+              return { nombre: li.description, cantidad: li.quantity, importe: (li.amount_total || 0) / 100, foto: foto ? SITE + "/" + foto.replace(/^\//, "") : "" };
+            }),
+            envio: ((s.total_details && s.total_details.amount_shipping) || 0) / 100,
+            total: (s.amount_total || 0) / 100
+          }, { subjectPrefix: s.livemode ? "" : "[PRUEBA] " });
+          emailSent = true;
+        } catch (e) { console.error("confirmación", e.code || "", e.message); }
+      }
+
       return send(res, 200, {
+        emailSent,
         paid: s.payment_status === "paid",
         test: !s.livemode,
         id: s.id,
@@ -81,7 +108,7 @@ module.exports = async function handler(req, res) {
         email: (s.customer_details && s.customer_details.email) || "",
         nombre: ship.name || (s.customer_details && s.customer_details.name) || "",
         telefono: (s.customer_details && s.customer_details.phone) || "",
-        direccion: [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(" "), a.state, a.country].filter(Boolean).join(", "),
+        direccion,
         items: ((s.line_items && s.line_items.data) || []).map((li) => ({ nombre: li.description, cantidad: li.quantity, importe: (li.amount_total || 0) / 100 }))
       });
     }
