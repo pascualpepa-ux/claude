@@ -431,6 +431,22 @@ async function saveNow() {
 }
 const markDirty = () => { G.dirty = true; };
 setInterval(() => { if (G.dirty && G.mode !== 'boot' && G.mode !== 'login') saveNow(); }, 5000);
+// regalos pendientes (grants/<usuario>): se aplican solos aunque el juego esté abierto
+async function checkGrants() {
+  if (!DB || !G.user || G.mode === 'boot' || G.mode === 'login') return;
+  try {
+    const ref = DB.doc('grants/' + G.user.slug), snap = await ref.get(); if (!snap.exists) return;
+    const g = snap.data(); if (!g || g.applied) return;
+    const msgs = [];
+    if (Number(g.addMoney) > 0) { G.money += Number(g.addMoney); msgs.push('+' + money(Number(g.addMoney))); if (typeof SFX !== 'undefined') SFX.cash(); }
+    if (g.cancelJob) { G.job = false; if (typeof removeLucy === 'function') removeLucy(); G.heist = null; if (typeof startStep === 'function') startStep(); msgs.push('Lucy se fue'); }
+    if (g.car && MODELS[g.car.model] && !G.inCar && typeof giveCar === 'function') { giveCar(g.car.model, g.car.color || '#b3122e'); msgs.push('tu ' + MODELS[g.car.model].brand + ' ' + MODELS[g.car.model].name + ' está al lado tuyo'); }
+    await ref.set(Object.assign({}, g, { applied: true, appliedAt: Date.now() }));
+    if (msgs.length) toast('🎁 ' + msgs.join(' · '), 6000);
+    markDirty(); saveNow();
+  } catch (e) {}
+}
+setInterval(checkGrants, 8000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && G.user) saveNow(); });
 
 async function loadProfile(slug) {
