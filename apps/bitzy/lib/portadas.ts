@@ -168,6 +168,22 @@ function escena(motor: string, t: Tema, rng: Rng, mapa: number): string {
       s += `<path d="M${lx + 20} 120 Q ${lx} 100 ${lx} 84" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="6 5" opacity=".7"/>`;
       return s;
     }
+    case "electrico": {
+      let s = `<path d="M0 200 L130 96 L190 96 L320 200 Z" fill="#33343e"/><path d="M158 100 L162 100 L170 200 L150 200 Z" fill="#f2f2f2" opacity=".55"/>`;
+      s += `<path d="M120 104 L0 200 L-6 200 L114 104 Z" fill="${d}"/><path d="M200 104 L320 200 L326 200 L206 104 Z" fill="${d}"/>`;
+      s += `<g transform="translate(${130 + rng() * 60} 112) scale(.5)"><rect x="-26" y="-14" width="52" height="16" rx="4" fill="${d}"/></g>`;
+      s += `<g transform="translate(160 162)" ${glow(s2)}><path d="M-74 22 Q-76 -4 -52 -12 L52 -12 Q76 -4 74 22 Z" fill="${s2}"/><rect x="-44" y="-26" width="88" height="16" rx="6" fill="#0d0d12"/><rect x="-36" y="-36" width="24" height="22" rx="7" fill="#000" opacity=".55"/><rect x="12" y="-36" width="24" height="22" rx="7" fill="#000" opacity=".55"/><rect x="-64" y="0" width="128" height="4" fill="#ff2a4d"/><rect x="-72" y="6" width="20" height="22" rx="5" fill="#111"/><rect x="52" y="6" width="20" height="22" rx="5" fill="#111"/></g>`;
+      s += `<path d="M262 22 L246 52 L258 52 L248 78 L274 44 L262 44 L272 22 Z" fill="${a}" ${glow(a)}/>`;
+      s += `<rect x="18" y="20" width="58" height="22" rx="4" fill="none" stroke="#fff" stroke-width="2"/><rect x="76" y="27" width="4" height="8" fill="#fff"/><rect x="21" y="23" width="${20 + rng() * 32}" height="16" fill="#3ddc97"/>`;
+      return s;
+    }
+    case "motogp": {
+      const lean = (rng() - 0.5) * 30;
+      let s = `<g transform="rotate(${(-lean * 0.4).toFixed(1)} 160 140)"><path d="M-40 230 L120 96 L200 96 L360 230 Z" fill="#33343e"/><path d="M120 96 L-40 230 L-60 230 L112 96 Z" fill="${d}"/><path d="M200 96 L360 230 L380 230 L208 96 Z" fill="#f2f2f2"/></g>`;
+      s += `<g transform="translate(${118 + rng() * 80} 110) scale(.35)"><ellipse cx="0" cy="-60" rx="17" ry="14" fill="${a}"/><circle cx="0" cy="-78" r="10" fill="#fff"/><rect x="-8" y="-26" width="16" height="28" rx="7" fill="#111"/></g>`;
+      s += `<g transform="translate(160 196) rotate(${lean.toFixed(1)})" ${glow(s2)}><rect x="-10" y="-34" width="20" height="36" rx="9" fill="#15151c"/><path d="M-20 -40 L20 -40 L15 -62 L-15 -62 Z" fill="${s2}"/><text x="0" y="-46" font-family="sans-serif" font-weight="900" font-size="13" fill="#fff" text-anchor="middle">46</text><ellipse cx="0" cy="-80" rx="22" ry="18" fill="${s2}" opacity=".8"/><path d="M-18 -80 L-32 -68 M18 -80 L32 -68" stroke="${s2}" stroke-width="8" stroke-linecap="round"/><circle cx="0" cy="-100" r="13" fill="${a}"/><rect x="-10" y="-103" width="20" height="5" fill="#000" opacity=".5"/></g>`;
+      return s;
+    }
     default:
       return `<circle cx="160" cy="100" r="40" fill="${p}" ${glow(p)}/>`;
   }

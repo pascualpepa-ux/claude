@@ -1,14 +1,14 @@
 export type Genero =
   | "plataformas" | "carreras" | "disparos" | "puzzles" | "defensa" | "parkour" | "deportes"
   | "estrategia" | "clics" | "roguelike" | "logica" | "ritmo" | "sandbox" | "simulacion"
-  | "terror" | "multijugador" | "cartas" | "trivia" | "snake" | "corredores" | "arcade" | "coches";
+  | "terror" | "multijugador" | "cartas" | "trivia" | "snake" | "corredores" | "arcade" | "coches" | "motos";
 
 export const NOMBRE_GENERO: Record<Genero, string> = {
   plataformas: "Plataformas", carreras: "Carreras", disparos: "Disparos arcade", puzzles: "Puzzles",
   defensa: "Defensa de torres", parkour: "Parkour", deportes: "Deportes", estrategia: "Estrategia",
   clics: "Clics", roguelike: "Roguelike", logica: "Lógica", ritmo: "Ritmo", sandbox: "Sandbox",
   simulacion: "Simuladores", terror: "Terror suave", multijugador: "Multijugador local", cartas: "Cartas y mesa",
-  trivia: "Trivia", snake: "Tipo snake", corredores: "Corredores infinitos", arcade: "Arcade", coches: "Coches",
+  trivia: "Trivia", snake: "Tipo snake", corredores: "Corredores infinitos", arcade: "Arcade", coches: "Coches", motos: "Motos",
 };
 
 export type Duracion = "corta" | "media" | "larga";

@@ -19,4 +19,6 @@ export const CARGADORES: Record<string, () => Promise<{ default: ModuloMotor }>>
   montana: () => import("./montana"),
   derrape: () => import("./derrape"),
   estacionar: () => import("./estacionar"),
+  electrico: () => import("./electrico"),
+  motogp: () => import("./motogp"),
 };

@@ -271,6 +271,44 @@ export const MOTORES: MetaMotor[] = [
     controlesTactiles: "Cruceta: arriba avanza, abajo retrocede, los costados giran",
     movil: true,
   },
+  {
+    id: "electrico",
+    nombre: "Roadster Eléctrico",
+    generos: ["coches", "carreras", "simulacion"],
+    cabezas: ["Roadster", "Voltio", "Eléctrico", "Descapotable", "Amperio", "Rayo"],
+    modos: [
+      { nombre: "Arrancada", descripcion: "400 metros contra un rival. Salí justo con la luz verde y usá el modo turbo en el momento justo.", duracion: "corta" },
+      { nombre: "Autonomía", descripcion: "Llegá a 40 km sin quedarte sin batería: frená para regenerar y pasá por los supercargadores.", duracion: "media" },
+      { nombre: "Contrarreloj", descripcion: "Una vuelta contra el reloj. Los puntos de control dan tiempo y recargan el turbo.", duracion: "corta" },
+    ],
+    frases: [
+      "Un roadster eléctrico descapotable de 0 a 100 en un suspiro por {lugar}.",
+      "Aceleración instantánea, cero ruido y una batería que hay que cuidar en un viaje {palabra}.",
+      "Arrancadas, autopistas y supercargadores en {lugar}.",
+    ],
+    controles: "← → doblar · aceleración automática · ↓ frenar (regenera) · Espacio o ↑ modo turbo",
+    controlesTactiles: "Botones de dirección, freno y turbo",
+    movil: true,
+  },
+  {
+    id: "motogp",
+    nombre: "Moto Gran Premio",
+    generos: ["motos", "coches", "carreras", "deportes"],
+    cabezas: ["Moto GP", "Gran Premio", "Superbike", "Curva", "Pole", "Rodilla al Piso"],
+    modos: [
+      { nombre: "Carrera", descripcion: "Tres vueltas contra 9 pilotos. Terminá en el podio para ganar.", duracion: "media" },
+      { nombre: "Clasificación", descripcion: "Una vuelta rápida: batí el récord del circuito para quedarte con la pole.", duracion: "corta" },
+      { nombre: "Caballitos", descripcion: "60 segundos para hacer caballitos sin darte vuelta. Llegá a la meta de puntos.", duracion: "corta" },
+    ],
+    frases: [
+      "Motos de velocidad en un circuito de {lugar}: inclinate en cada curva y peleá el podio.",
+      "Rodilla al piso, agachado en la recta y frenadas al límite en un Gran Premio {palabra}.",
+      "Adelantamientos, caballitos y vueltas rápidas en {lugar}.",
+    ],
+    controles: "← → inclinar la moto · aceleración automática · ↓ frenar · Espacio o ↑ agacharse (en Caballitos: levantar la rueda)",
+    controlesTactiles: "Botones para inclinar, freno y agacharse",
+    movil: true,
+  },
 ];
 
 export const motorPorId = (id: string) => MOTORES.find((m) => m.id === id);
