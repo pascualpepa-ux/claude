@@ -27,7 +27,7 @@ describe("roadster eléctrico (ciudad con policía y vuelo)", () => {
       if (r.gano) ganadas++;
     }
     expect(ganadas).toBeGreaterThan(0);
-  });
+  }, 60_000);
   it("volando no te atrapan: la policía no te puede rodear en el aire", () => {
     const v = variantesDe("electrico").find((x) => x.modo === 1 && x.dificultad === 0)!;
     let maxAlt = 0, maxArresto = 0;

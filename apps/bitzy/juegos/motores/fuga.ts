@@ -2,6 +2,7 @@ import { crearRng } from "@/lib/rng";
 import { conAlfa, mezclarColor } from "@/lib/temas";
 import { brillo, rectRed, sinBrillo, texto } from "../runtime/dibujo";
 import type { ModuloMotor } from "../runtime/tipos";
+import { dibujarCiudad3D, nuevaCamara } from "./ciudad3d";
 
 const W = 800;
 const H = 480;
@@ -9,6 +10,8 @@ const C = 230; // tamaño de manzana (celda)
 const R = 96; // ancho de calle
 const N = 13; // celdas por lado
 const MUNDO = N * C;
+/** Altura máxima de vuelo del roadster en unidades del mundo 3D (los edificios miden hasta 270). */
+export const ALT_VUELO = 340;
 
 interface Patrullero { x: number; y: number; ang: number; v: number; nodo: [number, number]; activo: boolean; espera: number }
 interface Bolsa { x: number; y: number; tomada: boolean }
@@ -30,6 +33,7 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
     const alturas: number[] = [];
     for (let i = 0; i < N * N; i++) { tipo.push(r() < 0.12 ? 1 : 0); alturas.push(0.3 + r() * 0.7); }
     const edificio = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < N && cy < N && tipo[cy * N + cx] === 0;
+    const alturaEdificio = (cx: number, cy: number) => alturas[cy * N + cx] * 240 + 30;
     const rect = (cx: number, cy: number) => ({ x: cx * C + R / 2, y: cy * C + R / 2, w: C - R, h: C - R });
     const nodoXY = (i: number, j: number) => ({ x: i * C, y: j * C });
     const nodoCercano = (x: number, y: number): [number, number] => [Math.max(1, Math.min(N - 1, Math.round(x / C))), Math.max(1, Math.min(N - 1, Math.round(y / C)))];
@@ -55,11 +59,13 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
     const garaje = { i: N - 2, j: N - 2 };
     let punto = { i: 4, j: 3 };
     const cam = { x: car.x, y: car.y };
+    const cam3d = nuevaCamara(car.x, car.y, car.ang);
     // ---- vuelo (sólo el roadster)
     const vuelo = { alt: 0, energia: 100, subiendo: false };
     const helicoptero = { x: -400, y: -400, activo: false, ang: 0 };
     const rayos: { x: number; y: number }[] = [];
-    const dentroDeEdificio = (x: number, y: number) => { const cx = Math.floor(x / C), cy = Math.floor(y / C); if (!edificio(cx, cy)) return false; const b = rect(cx, cy); return x > b.x - 14 && x < b.x + b.w + 14 && y > b.y - 14 && y < b.y + b.h + 14; };
+    /** Altura en el mundo 3D del edificio que hay debajo de (x, y), o 0 si es calle. */
+    const alturaBajo = (x: number, y: number) => { const cx = Math.floor(x / C), cy = Math.floor(y / C); if (!edificio(cx, cy)) return 0; const b = rect(cx, cy); return x > b.x - 14 && x < b.x + b.w + 14 && y > b.y - 14 && y < b.y + b.h + 14 ? alturaEdificio(cx, cy) : 0; };
 
     const posLibre = () => { for (;;) { const i = 1 + Math.floor(rng() * (N - 1)), j = 1 + Math.floor(rng() * (N - 1)); const n = nodoXY(i, j); const t = rng(); return rng() < 0.5 ? { x: n.x + (t - 0.5) * (C - 40), y: n.y } : { x: n.x, y: n.y + (t - 0.5) * (C - 40) }; } };
     const nuevaBolsa = () => { const q = posLibre(); bolsas.push({ ...q, tomada: false }); };
@@ -94,12 +100,12 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
     api.aviso(modo === 0 ? "Robá el botín y llevalo al garaje" : modo === 1 ? "Escapá de la policía" : "Hacé las entregas", tema.acento);
 
     const terminar = (gano: boolean, msg: string) => { if (terminado) return; terminado = true; api.fin({ gano, mensaje: msg }); };
-    const chocarEdificios = (o: { x: number; y: number; vx?: number; vy?: number }, radio: number) => {
+    const chocarEdificios = (o: { x: number; y: number; vx?: number; vy?: number }, radio: number, z = 0) => {
       let golpe = 0;
       const cx = Math.floor(o.x / C), cy = Math.floor(o.y / C);
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
         const bx = cx + dx, by = cy + dy;
-        if (!edificio(bx, by)) continue;
+        if (!edificio(bx, by) || alturaEdificio(bx, by) <= z) continue;
         const b = rect(bx, by);
         const px = Math.max(b.x, Math.min(o.x, b.x + b.w)), py = Math.max(b.y, Math.min(o.y, b.y + b.h));
         const ddx = o.x - px, ddy = o.y - py, d = Math.hypot(ddx, ddy);
@@ -144,16 +150,16 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
         car.x += car.vx * dt; car.y += car.vy * dt;
         if (volador) {
           // mantener Espacio enciende los propulsores; sin energía el roadster planea y baja
-          const sobreEdificio = dentroDeEdificio(car.x, car.y);
+          const techo = alturaBajo(car.x, car.y);
           vuelo.subiendo = !terminado && e.presionado("a") && vuelo.energia > 0;
           if (vuelo.subiendo) { if (vuelo.alt === 0) api.sonido.efecto("salto"); vuelo.alt = Math.min(1, vuelo.alt + dt * 2.4); vuelo.energia = Math.max(0, vuelo.energia - dt * 24); }
-          else vuelo.alt = Math.max(sobreEdificio ? 0.35 : 0, vuelo.alt - dt * 1.4);
+          else vuelo.alt = Math.max(techo ? (techo + 18) / ALT_VUELO : 0, vuelo.alt - dt * 1.4);
           if (vuelo.alt === 0) vuelo.energia = Math.min(100, vuelo.energia + dt * 5);
           for (let k = 0; k < rayos.length; k++) if (vuelo.alt < 0.5 && Math.hypot(rayos[k].x - car.x, rayos[k].y - car.y) < 36) { vuelo.energia = Math.min(100, vuelo.energia + 40); api.sumar(50, W / 2, H / 2 - 30); api.sonido.efecto("mejora"); rayos[k] = posLibre(); }
         }
         const enElAire = volador && vuelo.alt > 0.3;
-        if (enElAire) { car.x = Math.max(16, Math.min(MUNDO - 16, car.x)); car.y = Math.max(16, Math.min(MUNDO - 16, car.y)); }
-        const golpe = enElAire ? 0 : chocarEdificios(car, 16);
+        // en el aire sólo chocás con los edificios más altos que vos
+        const golpe = chocarEdificios(car, 16, volador ? vuelo.alt * ALT_VUELO : 0) * (enElAire ? 0.5 : 1);
         if (golpe > 230 && !terminado) { vida -= golpe / 75; api.temblor(Math.min(12, golpe / 40)); api.sonido.efecto("golpe"); api.particulas.explotar(W / 2, H / 2, "#ffd166", 8, 160, 3, 0); }
         if (Math.abs(vr) > 80) { marcas.push([car.x - fx * 14, car.y - fy * 14]); if (marcas.length > 500) marcas = marcas.slice(-500); }
         if (terminado) return;
@@ -260,6 +266,9 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
         cam.y += (car.y + car.vy * 0.4 - cam.y) * Math.min(1, dt * 5);
       },
       dibujar(g) {
+        const meta = modo === 0 ? (botin >= metaBotin ? { x: garaje.i * C, y: garaje.j * C, t: "GARAJE" } : null) : modo === 2 ? { x: punto.i * C, y: punto.j * C, t: "ENTREGA" } : null;
+        if (volador) dibujarCiudad3D(g, { W, H, C, R, N, tema, anim, tipo, alturaEdificio, car, z: vuelo.alt * ALT_VUELO, subiendo: vuelo.subiendo, policias, helicoptero, bolsas, rayos, meta }, cam3d);
+        else {
         const asfalto = mezclarColor("#2c2c36", tema.fondo, 0.35);
         g.fillStyle = asfalto; g.fillRect(0, 0, W, H);
         g.save();
@@ -295,9 +304,7 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
           g.fillStyle = conAlfa(tema.primario, 0.7); g.fillRect(b.x + b.w / 2 - 10, b.y + b.h / 2 - 10, 20, 20);
         }
         // garaje / punto de entrega
-        const meta = modo === 0 ? (botin >= metaBotin ? { x: garaje.i * C, y: garaje.j * C, t: "GARAJE" } : null) : modo === 2 ? { x: punto.i * C, y: punto.j * C, t: "ENTREGA" } : null;
         if (meta) { brillo(g, tema.acento, 24); g.strokeStyle = tema.acento; g.lineWidth = 4; g.beginPath(); g.arc(meta.x, meta.y, 46 + Math.sin(anim * 5) * 5, 0, 6.283); g.stroke(); sinBrillo(g); texto(g, meta.t, meta.x, meta.y, 15, tema.acento); }
-        for (const q of rayos) { const yy = q.y + Math.sin(anim * 4 + q.x) * 3; brillo(g, "#7dd3fc", 18); g.fillStyle = "#7dd3fc"; g.beginPath(); g.moveTo(q.x + 3, yy - 14); g.lineTo(q.x - 7, yy + 2); g.lineTo(q.x, yy + 2); g.lineTo(q.x - 3, yy + 14); g.lineTo(q.x + 7, yy - 2); g.lineTo(q.x, yy - 2); g.closePath(); g.fill(); sinBrillo(g); }
         for (const b of bolsas) if (!b.tomada) { brillo(g, tema.acento, 16); g.fillStyle = tema.acento; g.beginPath(); g.arc(b.x, b.y + Math.sin(anim * 4 + b.x) * 3, 12, 0, 6.283); g.fill(); sinBrillo(g); texto(g, "$", b.x, b.y + Math.sin(anim * 4 + b.x) * 3 + 1, 14, tema.fondo); }
         // autos
         const dibAuto = (x: number, y: number, ang: number, color: string, policia: boolean) => {
@@ -311,37 +318,12 @@ export function crearFuga(volador: boolean): ModuloMotor { return {
         };
         for (const po of policias) { g.fillStyle = conAlfa(Math.floor(anim * 8) % 2 ? "#ff2a4d" : "#3b82f6", 0.12); g.beginPath(); g.arc(po.x, po.y, 70, 0, 6.283); g.fill(); dibAuto(po.x, po.y, po.ang, "#e9eef7", true); }
         if (car.boost > 0) { g.fillStyle = tema.acento; g.beginPath(); g.arc(car.x - Math.cos(car.ang) * 26, car.y - Math.sin(car.ang) * 26, 6 + Math.random() * 5, 0, 6.283); g.fill(); }
-        if (volador) {
-          const a = vuelo.alt;
-          // sombra en el piso, más lejos cuanto más alto
-          g.fillStyle = `rgba(0,0,0,${0.4 - a * 0.15})`; g.save(); g.translate(car.x + a * 34, car.y + a * 34); g.rotate(car.ang); rectRed(g, -21, -11, 42, 22, 9); g.fill(); g.restore();
-          g.save(); g.translate(car.x, car.y); g.rotate(car.ang); g.scale(1 + a * 0.45, 1 + a * 0.45);
-          if (vuelo.subiendo || a > 0.05) { for (const sy of [-7, 7]) { brillo(g, "#7dd3fc", 18); g.fillStyle = conAlfa("#7dd3fc", 0.7 + Math.random() * 0.3); g.beginPath(); g.moveTo(-22, sy - 4); g.lineTo(-34 - Math.random() * (vuelo.subiendo ? 18 : 6), sy); g.lineTo(-22, sy + 4); g.fill(); sinBrillo(g); } }
-          // roadster descapotable visto de arriba: dos butacas a la vista
-          brillo(g, tema.secundario, 14);
-          g.fillStyle = tema.secundario; g.beginPath(); g.moveTo(-22, -10); g.quadraticCurveTo(-24, 0, -22, 10); g.lineTo(14, 11); g.quadraticCurveTo(25, 8, 25, 0); g.quadraticCurveTo(25, -8, 14, -11); g.closePath(); g.fill(); sinBrillo(g);
-          g.fillStyle = conAlfa("#bfe9ff", 0.7); g.beginPath(); g.moveTo(6, -8); g.lineTo(10, -7); g.lineTo(10, 7); g.lineTo(6, 8); g.closePath(); g.fill();
-          g.fillStyle = "#111"; rectRed(g, -10, -8, 15, 16, 4); g.fill();
-          g.fillStyle = mezclarColor(tema.secundario, "#000000", 0.5); rectRed(g, -8, -7, 9, 6, 2); g.fill(); rectRed(g, -8, 1, 9, 6, 2); g.fill();
-          g.fillStyle = "#fff8c0"; g.fillRect(22, -8, 3, 4); g.fillRect(22, 4, 3, 4);
-          g.fillStyle = "#ff2a4d"; g.fillRect(-23, -9, 2, 18);
-          g.restore();
-          if (helicoptero.activo) {
-            const hx = helicoptero.x, hy = helicoptero.y;
-            g.fillStyle = "rgba(255,255,230,.10)"; g.beginPath(); g.arc(hx + 40, hy + 40, 70, 0, 6.283); g.fill();
-            g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(hx + 50, hy + 50, 22, 12, helicoptero.ang, 0, 6.283); g.fill();
-            g.save(); g.translate(hx, hy); g.rotate(helicoptero.ang);
-            g.fillStyle = "#1f2a44"; g.fillRect(-44, -3, 30, 6); g.beginPath(); g.ellipse(0, 0, 22, 13, 0, 0, 6.283); g.fill();
-            g.fillStyle = conAlfa("#bfe9ff", 0.6); g.beginPath(); g.ellipse(10, 0, 9, 8, 0, 0, 6.283); g.fill();
-            const on = Math.floor(anim * 8) % 2; g.fillStyle = on ? "#ff2a4d" : "#3b82f6"; g.fillRect(-6, -3, 5, 6);
-            g.rotate(anim * 25); g.strokeStyle = "rgba(220,220,230,.6)"; g.lineWidth = 3; g.beginPath(); g.moveTo(-40, 0); g.lineTo(40, 0); g.moveTo(0, -40); g.lineTo(0, 40); g.stroke();
-            g.restore();
-          }
-        } else { brillo(g, tema.secundario, 14); dibAuto(car.x, car.y, car.ang, tema.secundario, false); sinBrillo(g); }
+        brillo(g, tema.secundario, 14); dibAuto(car.x, car.y, car.ang, tema.secundario, false); sinBrillo(g);
         // faros
         g.fillStyle = "rgba(255,248,192,.07)"; g.beginPath(); g.moveTo(car.x + Math.cos(car.ang) * 20, car.y + Math.sin(car.ang) * 20);
         g.arc(car.x, car.y, 190, car.ang - 0.35, car.ang + 0.35); g.fill();
         g.restore();
+        }
         // viñeta nocturna + destellos de sirena según el calor
         const vin = g.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 520);
         vin.addColorStop(0, "rgba(0,0,0,0)"); vin.addColorStop(1, "rgba(0,0,0,.55)");
