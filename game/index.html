@@ -385,6 +385,8 @@ const G = {
 // ---------- utilidades ----------
 const fmt = m => `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
+// versión corta para el recuadro de arriba: $852,570 · $10.85M · $10.00T
+const shortMoney = n => { const a = Math.abs(n); if (a < 1e6) return money(n); for (const [v, u] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M']]) if (a >= v) return '$' + (n / v).toFixed(2) + u; };
 const locked = s => s.unlock && s.unlock.locked_by_default && G.story < 1;
 function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
 function segDist(px, py, [ax, ay], [bx, by]) { const dx = bx-ax, dy = by-ay, t = Math.max(0, Math.min(1, ((px-ax)*dx + (py-ay)*dy) / (dx*dx + dy*dy))); return Math.hypot(px - (ax + t*dx), py - (ay + t*dy)); }
@@ -4884,7 +4886,7 @@ function updateCamera(dt, now) {
 let hudCar = null;
 function updateHUD() {
   $('clock').textContent = fmt(G.minutes);
-  $('money').textContent = money(G.money);
+  $('money').textContent = shortMoney(G.money); $('money').title = money(G.money);
   const st = $('stars'); st.innerHTML = '<b>' + '★'.repeat(G.wanted) + '</b>' + '★'.repeat(5 - G.wanted); st.classList.toggle('blink', G.wanted > 0 && performance.now() - G.lastSeen > 2500);
   $('hpBar').firstElementChild.style.width = Math.max(0, G.hp) + '%'; $('hpBar').firstElementChild.style.background = G.hp > 50 ? 'var(--ok)' : G.hp > 25 ? 'var(--gold)' : 'var(--bad)'; $('hpBar').lastElementChild.style.width = (G.armor || 0) + '%';
   $('weaponChip').innerHTML = WEAPON_ORDER.map((w, i) => (w === 'fist' || G.weapons[w] > 0) ? `<span class="wslot${w === G.weapon ? ' on' : ''}"><kbd>${(i + 1) % 10}</kbd>${esc(WEAPONS[w].name)}${w === 'fist' ? '' : ` <small>${G.weapons[w]}</small>`}</span>` : '').join('');
