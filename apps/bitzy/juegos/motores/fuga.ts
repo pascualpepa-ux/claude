@@ -13,8 +13,12 @@ const MUNDO = N * C;
 interface Patrullero { x: number; y: number; ang: number; v: number; nodo: [number, number]; activo: boolean; espera: number }
 interface Bolsa { x: number; y: number; tomada: boolean }
 
-/** Fuga Policial: ciudad vista desde arriba. Robá botines, escapá de la policía y bajá el calor. */
-const modulo: ModuloMotor = {
+/**
+ * Fuga Policial: ciudad vista desde arriba. Robá botines, escapá de la policía y bajá el calor.
+ * Con `volador` es el Roadster Eléctrico: tiene propulsores para volar por encima de los edificios
+ * y a partir de 3 estrellas lo persigue también un helicóptero.
+ */
+export function crearFuga(volador: boolean): ModuloMotor { return {
   ancho: W,
   alto: H,
   tactil: "lados",
@@ -51,12 +55,18 @@ const modulo: ModuloMotor = {
     const garaje = { i: N - 2, j: N - 2 };
     let punto = { i: 4, j: 3 };
     const cam = { x: car.x, y: car.y };
+    // ---- vuelo (sólo el roadster)
+    const vuelo = { alt: 0, energia: 100, subiendo: false };
+    const helicoptero = { x: -400, y: -400, activo: false, ang: 0 };
+    const rayos: { x: number; y: number }[] = [];
+    const dentroDeEdificio = (x: number, y: number) => { const cx = Math.floor(x / C), cy = Math.floor(y / C); if (!edificio(cx, cy)) return false; const b = rect(cx, cy); return x > b.x - 14 && x < b.x + b.w + 14 && y > b.y - 14 && y < b.y + b.h + 14; };
 
     const posLibre = () => { for (;;) { const i = 1 + Math.floor(rng() * (N - 1)), j = 1 + Math.floor(rng() * (N - 1)); const n = nodoXY(i, j); const t = rng(); return rng() < 0.5 ? { x: n.x + (t - 0.5) * (C - 40), y: n.y } : { x: n.x, y: n.y + (t - 0.5) * (C - 40) }; } };
     const nuevaBolsa = () => { const q = posLibre(); bolsas.push({ ...q, tomada: false }); };
     if (modo === 0) for (let k = 0; k < 6; k++) nuevaBolsa();
     const nuevoPunto = () => { do { punto = { i: 1 + Math.floor(rng() * (N - 1)), j: 1 + Math.floor(rng() * (N - 1)) }; } while (Math.hypot(punto.i * C - car.x, punto.j * C - car.y) < C * 3); };
     if (modo === 2) nuevoPunto();
+    if (volador) for (let k = 0; k < 5; k++) rayos.push(posLibre());
 
     const sumarPatrullero = () => {
       for (let k = 0; k < 20; k++) {
@@ -72,10 +82,11 @@ const modulo: ModuloMotor = {
         { etiqueta: "Calor", valor: "★".repeat(calor) + "☆".repeat(5 - calor) },
         { etiqueta: "Daño", valor: `${Math.max(0, Math.round(100 - vida))}%` },
       ];
+      if (volador) d.push({ etiqueta: "Propulsores", valor: `${Math.round(vuelo.energia)}%` });
       if (modo === 0) d.push({ etiqueta: "Botín", valor: `${botin}/${metaBotin}` });
       if (modo === 1) d.push({ etiqueta: "Resistí", valor: `${Math.max(0, Math.ceil(tiempo))} s` });
       if (modo === 2) { d.push({ etiqueta: "Entregas", valor: `${entregas}/${metaEntregas}` }); d.push({ etiqueta: "Tiempo", valor: String(Math.max(0, Math.ceil(tiempo))) }); }
-      d.push({ etiqueta: "Nitro", valor: "⚡".repeat(car.nitro) || "—" });
+      if (!volador) d.push({ etiqueta: "Nitro", valor: "⚡".repeat(car.nitro) || "—" });
       api.hud(d);
     };
     hud();
@@ -107,7 +118,7 @@ const modulo: ModuloMotor = {
         if (modo === 0) { if (botin >= metaBotin) { ox = garaje.i * C; oy = garaje.j * C; } else { let mejor = Infinity; for (const b of bolsas) if (!b.tomada) { const d = Math.hypot(b.x - car.x, b.y - car.y); if (d < mejor) { mejor = d; ox = b.x; oy = b.y; } } } }
         else if (modo === 2) { ox = punto.i * C; oy = punto.j * C; }
         else { let mejor = 0; for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) { let dmin = Infinity; for (const po of policias) dmin = Math.min(dmin, Math.hypot(po.x - i * C, po.y - j * C)); if (dmin > mejor) { mejor = dmin; ox = i * C; oy = j * C; } } }
-        return { x: car.x, y: car.y, ang: car.ang, v: Math.hypot(car.vx, car.vy), ox, oy, calor, vida, arresto };
+        return { x: car.x, y: car.y, ang: car.ang, v: Math.hypot(car.vx, car.vy), ox, oy, calor, vida, arresto, alt: vuelo.alt, energia: vuelo.energia };
       },
       actualizar(dt) {
         anim += dt;
@@ -115,7 +126,7 @@ const modulo: ModuloMotor = {
         // ---- auto del jugador (misma física que Derrape GP)
         const giro = terminado ? 0 : e.eje("izq", "der");
         const frena = !terminado && (e.presionado("abajo") || e.presionado("b"));
-        if (!terminado && e.pulsado("a") && car.nitro > 0 && car.boost <= 0) { car.nitro--; car.boost = 2.2; api.sonido.efecto("mejora"); hud(); }
+        if (!terminado && e.pulsado(volador ? "arriba" : "a") && car.nitro > 0 && car.boost <= 0) { car.nitro--; car.boost = 2.2; api.sonido.efecto("mejora"); hud(); }
         car.boost = Math.max(0, car.boost - dt);
         const vfA = car.vx * Math.cos(car.ang) + car.vy * Math.sin(car.ang);
         car.ang += giro * 3 * Math.min(1, Math.abs(vfA) / 150) * Math.sign(vfA || 1) * dt;
@@ -131,7 +142,18 @@ const modulo: ModuloMotor = {
         vr *= Math.pow(derrapa ? 0.28 : 0.004, dt);
         car.vx = fx * vf - fy * vr; car.vy = fy * vf + fx * vr;
         car.x += car.vx * dt; car.y += car.vy * dt;
-        const golpe = chocarEdificios(car, 16);
+        if (volador) {
+          // mantener Espacio enciende los propulsores; sin energía el roadster planea y baja
+          const sobreEdificio = dentroDeEdificio(car.x, car.y);
+          vuelo.subiendo = !terminado && e.presionado("a") && vuelo.energia > 0;
+          if (vuelo.subiendo) { if (vuelo.alt === 0) api.sonido.efecto("salto"); vuelo.alt = Math.min(1, vuelo.alt + dt * 2.4); vuelo.energia = Math.max(0, vuelo.energia - dt * 24); }
+          else vuelo.alt = Math.max(sobreEdificio ? 0.35 : 0, vuelo.alt - dt * 1.4);
+          if (vuelo.alt === 0) vuelo.energia = Math.min(100, vuelo.energia + dt * 5);
+          for (let k = 0; k < rayos.length; k++) if (vuelo.alt < 0.5 && Math.hypot(rayos[k].x - car.x, rayos[k].y - car.y) < 36) { vuelo.energia = Math.min(100, vuelo.energia + 40); api.sumar(50, W / 2, H / 2 - 30); api.sonido.efecto("mejora"); rayos[k] = posLibre(); }
+        }
+        const enElAire = volador && vuelo.alt > 0.3;
+        if (enElAire) { car.x = Math.max(16, Math.min(MUNDO - 16, car.x)); car.y = Math.max(16, Math.min(MUNDO - 16, car.y)); }
+        const golpe = enElAire ? 0 : chocarEdificios(car, 16);
         if (golpe > 230 && !terminado) { vida -= golpe / 75; api.temblor(Math.min(12, golpe / 40)); api.sonido.efecto("golpe"); api.particulas.explotar(W / 2, H / 2, "#ffd166", 8, 160, 3, 0); }
         if (Math.abs(vr) > 80) { marcas.push([car.x - fx * 14, car.y - fy * 14]); if (marcas.length > 500) marcas = marcas.slice(-500); }
         if (terminado) return;
@@ -163,7 +185,16 @@ const modulo: ModuloMotor = {
         }
 
         // ---- calor: sube con la persecución, baja si nadie te ve
-        const visto = policias.some((po) => Math.hypot(po.x - car.x, po.y - car.y) < 420);
+        // helicóptero: a partir de 3 estrellas te sigue por arriba de los edificios
+        if (volador && calor >= 3 && !helicoptero.activo) { helicoptero.activo = true; helicoptero.x = car.x - 700; helicoptero.y = car.y - 500; api.aviso("¡Helicóptero policial!", tema.peligro); }
+        if (helicoptero.activo) {
+          const dh = Math.hypot(car.x - helicoptero.x, car.y - helicoptero.y);
+          helicoptero.ang = Math.atan2(car.y - helicoptero.y, car.x - helicoptero.x);
+          const vh = vMax * (0.6 + calor * 0.05) * (dh < 40 ? 0 : 1);
+          helicoptero.x += Math.cos(helicoptero.ang) * vh * dt; helicoptero.y += Math.sin(helicoptero.ang) * vh * dt;
+          if (calor < 2) helicoptero.activo = false;
+        }
+        const visto = policias.some((po) => Math.hypot(po.x - car.x, po.y - car.y) < 420) || (helicoptero.activo && Math.hypot(helicoptero.x - car.x, helicoptero.y - car.y) < 150);
         calorT += dt * (visto ? 1 : -1.6) * (0.6 + m * 0.4);
         calorT = Math.max(0, Math.min(80, calorT));
         const nuevoCalor = Math.min(5, 1 + Math.floor(calorT / 16));
@@ -201,14 +232,14 @@ const modulo: ModuloMotor = {
           const o = { x: po.x + Math.cos(po.ang) * po.v * dt, y: po.y + Math.sin(po.ang) * po.v * dt, vx: Math.cos(po.ang) * po.v, vy: Math.sin(po.ang) * po.v };
           if (chocarEdificios(o, 15) > 60) po.v *= 0.6;
           po.x = o.x; po.y = o.y;
-          // choque con el jugador
-          if (dJ < 32) {
+          // choque con el jugador (si vas volando no te alcanzan)
+          if (dJ < 32 && !enElAire) {
             const nx = (car.x - po.x) / (dJ || 1), ny = (car.y - po.y) / (dJ || 1);
             car.x += nx * (32 - dJ) * 0.6; car.y += ny * (32 - dJ) * 0.6; po.x -= nx * (32 - dJ) * 0.4; po.y -= ny * (32 - dJ) * 0.4;
             const rel = Math.hypot(car.vx - Math.cos(po.ang) * po.v, car.vy - Math.sin(po.ang) * po.v);
             if (rel > 170 && po.espera <= 0) { vida -= rel / 95; po.espera = 1.2; api.temblor(8); api.sonido.efecto("golpe"); car.vx *= 0.75; car.vy *= 0.75; po.v *= 0.3; calorT += 2; }
           }
-          if (dJ < 75) cerca++;
+          if (dJ < 75 && !enElAire) cerca++;
         }
         // separar patrulleros entre sí
         for (let a = 0; a < policias.length; a++) for (let b = a + 1; b < policias.length; b++) {
@@ -266,6 +297,7 @@ const modulo: ModuloMotor = {
         // garaje / punto de entrega
         const meta = modo === 0 ? (botin >= metaBotin ? { x: garaje.i * C, y: garaje.j * C, t: "GARAJE" } : null) : modo === 2 ? { x: punto.i * C, y: punto.j * C, t: "ENTREGA" } : null;
         if (meta) { brillo(g, tema.acento, 24); g.strokeStyle = tema.acento; g.lineWidth = 4; g.beginPath(); g.arc(meta.x, meta.y, 46 + Math.sin(anim * 5) * 5, 0, 6.283); g.stroke(); sinBrillo(g); texto(g, meta.t, meta.x, meta.y, 15, tema.acento); }
+        for (const q of rayos) { const yy = q.y + Math.sin(anim * 4 + q.x) * 3; brillo(g, "#7dd3fc", 18); g.fillStyle = "#7dd3fc"; g.beginPath(); g.moveTo(q.x + 3, yy - 14); g.lineTo(q.x - 7, yy + 2); g.lineTo(q.x, yy + 2); g.lineTo(q.x - 3, yy + 14); g.lineTo(q.x + 7, yy - 2); g.lineTo(q.x, yy - 2); g.closePath(); g.fill(); sinBrillo(g); }
         for (const b of bolsas) if (!b.tomada) { brillo(g, tema.acento, 16); g.fillStyle = tema.acento; g.beginPath(); g.arc(b.x, b.y + Math.sin(anim * 4 + b.x) * 3, 12, 0, 6.283); g.fill(); sinBrillo(g); texto(g, "$", b.x, b.y + Math.sin(anim * 4 + b.x) * 3 + 1, 14, tema.fondo); }
         // autos
         const dibAuto = (x: number, y: number, ang: number, color: string, policia: boolean) => {
@@ -279,7 +311,33 @@ const modulo: ModuloMotor = {
         };
         for (const po of policias) { g.fillStyle = conAlfa(Math.floor(anim * 8) % 2 ? "#ff2a4d" : "#3b82f6", 0.12); g.beginPath(); g.arc(po.x, po.y, 70, 0, 6.283); g.fill(); dibAuto(po.x, po.y, po.ang, "#e9eef7", true); }
         if (car.boost > 0) { g.fillStyle = tema.acento; g.beginPath(); g.arc(car.x - Math.cos(car.ang) * 26, car.y - Math.sin(car.ang) * 26, 6 + Math.random() * 5, 0, 6.283); g.fill(); }
-        brillo(g, tema.secundario, 14); dibAuto(car.x, car.y, car.ang, tema.secundario, false); sinBrillo(g);
+        if (volador) {
+          const a = vuelo.alt;
+          // sombra en el piso, más lejos cuanto más alto
+          g.fillStyle = `rgba(0,0,0,${0.4 - a * 0.15})`; g.save(); g.translate(car.x + a * 34, car.y + a * 34); g.rotate(car.ang); rectRed(g, -21, -11, 42, 22, 9); g.fill(); g.restore();
+          g.save(); g.translate(car.x, car.y); g.rotate(car.ang); g.scale(1 + a * 0.45, 1 + a * 0.45);
+          if (vuelo.subiendo || a > 0.05) { for (const sy of [-7, 7]) { brillo(g, "#7dd3fc", 18); g.fillStyle = conAlfa("#7dd3fc", 0.7 + Math.random() * 0.3); g.beginPath(); g.moveTo(-22, sy - 4); g.lineTo(-34 - Math.random() * (vuelo.subiendo ? 18 : 6), sy); g.lineTo(-22, sy + 4); g.fill(); sinBrillo(g); } }
+          // roadster descapotable visto de arriba: dos butacas a la vista
+          brillo(g, tema.secundario, 14);
+          g.fillStyle = tema.secundario; g.beginPath(); g.moveTo(-22, -10); g.quadraticCurveTo(-24, 0, -22, 10); g.lineTo(14, 11); g.quadraticCurveTo(25, 8, 25, 0); g.quadraticCurveTo(25, -8, 14, -11); g.closePath(); g.fill(); sinBrillo(g);
+          g.fillStyle = conAlfa("#bfe9ff", 0.7); g.beginPath(); g.moveTo(6, -8); g.lineTo(10, -7); g.lineTo(10, 7); g.lineTo(6, 8); g.closePath(); g.fill();
+          g.fillStyle = "#111"; rectRed(g, -10, -8, 15, 16, 4); g.fill();
+          g.fillStyle = mezclarColor(tema.secundario, "#000000", 0.5); rectRed(g, -8, -7, 9, 6, 2); g.fill(); rectRed(g, -8, 1, 9, 6, 2); g.fill();
+          g.fillStyle = "#fff8c0"; g.fillRect(22, -8, 3, 4); g.fillRect(22, 4, 3, 4);
+          g.fillStyle = "#ff2a4d"; g.fillRect(-23, -9, 2, 18);
+          g.restore();
+          if (helicoptero.activo) {
+            const hx = helicoptero.x, hy = helicoptero.y;
+            g.fillStyle = "rgba(255,255,230,.10)"; g.beginPath(); g.arc(hx + 40, hy + 40, 70, 0, 6.283); g.fill();
+            g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(hx + 50, hy + 50, 22, 12, helicoptero.ang, 0, 6.283); g.fill();
+            g.save(); g.translate(hx, hy); g.rotate(helicoptero.ang);
+            g.fillStyle = "#1f2a44"; g.fillRect(-44, -3, 30, 6); g.beginPath(); g.ellipse(0, 0, 22, 13, 0, 0, 6.283); g.fill();
+            g.fillStyle = conAlfa("#bfe9ff", 0.6); g.beginPath(); g.ellipse(10, 0, 9, 8, 0, 0, 6.283); g.fill();
+            const on = Math.floor(anim * 8) % 2; g.fillStyle = on ? "#ff2a4d" : "#3b82f6"; g.fillRect(-6, -3, 5, 6);
+            g.rotate(anim * 25); g.strokeStyle = "rgba(220,220,230,.6)"; g.lineWidth = 3; g.beginPath(); g.moveTo(-40, 0); g.lineTo(40, 0); g.moveTo(0, -40); g.lineTo(0, 40); g.stroke();
+            g.restore();
+          }
+        } else { brillo(g, tema.secundario, 14); dibAuto(car.x, car.y, car.ang, tema.secundario, false); sinBrillo(g); }
         // faros
         g.fillStyle = "rgba(255,248,192,.07)"; g.beginPath(); g.moveTo(car.x + Math.cos(car.ang) * 20, car.y + Math.sin(car.ang) * 20);
         g.arc(car.x, car.y, 190, car.ang - 0.35, car.ang + 0.35); g.fill();
@@ -295,6 +353,12 @@ const modulo: ModuloMotor = {
         g.fillStyle = "rgba(0,0,0,.45)"; rectRed(g, 16, 16, 160, 14, 7); g.fill();
         g.fillStyle = vida > 35 ? tema.primario : tema.peligro; rectRed(g, 16, 16, Math.max(10, 160 * Math.max(0, vida) / 100), 14, 7); g.fill();
         texto(g, "MOTOR", 96, 24, 10, "#fff", "center", 800);
+        if (volador) {
+          g.fillStyle = "rgba(0,0,0,.45)"; rectRed(g, 16, 36, 160, 14, 7); g.fill();
+          g.fillStyle = vuelo.energia > 25 ? "#7dd3fc" : tema.peligro; rectRed(g, 16, 36, Math.max(10, 160 * vuelo.energia / 100), 14, 7); g.fill();
+          texto(g, vuelo.alt > 0.3 ? "VOLANDO" : "PROPULSORES · ESPACIO", 96, 44, 10, "#fff", "center", 800);
+          if (anim < 5) texto(g, "Mantené ESPACIO para volar sobre los edificios", W / 2, H - 70, 16, tema.texto);
+        }
         if (arresto > 0.05) { g.fillStyle = "rgba(0,0,0,.55)"; rectRed(g, W / 2 - 110, H - 50, 220, 26, 13); g.fill(); g.fillStyle = "#ff2a4d"; rectRed(g, W / 2 - 110, H - 50, 220 * Math.min(1, arresto / 3), 26, 13); g.fill(); texto(g, "¡TE ESTÁN RODEANDO! ACELERÁ", W / 2, H - 37, 12, "#fff", "center", 900); }
         // minimapa
         const mm = 110, esc = mm / MUNDO, ox = W - mm - 16, oy = 52;
@@ -302,10 +366,12 @@ const modulo: ModuloMotor = {
         for (const b of bolsas) if (!b.tomada) { g.fillStyle = tema.acento; g.fillRect(ox + b.x * esc - 2, oy + b.y * esc - 2, 4, 4); }
         if (meta) { g.fillStyle = tema.acento; g.beginPath(); g.arc(ox + meta.x * esc, oy + meta.y * esc, 4 + Math.sin(anim * 6), 0, 6.283); g.fill(); }
         for (const po of policias) { g.fillStyle = Math.floor(anim * 8) % 2 ? "#ff2a4d" : "#3b82f6"; g.fillRect(ox + po.x * esc - 2, oy + po.y * esc - 2, 4, 4); }
+        for (const q of rayos) { g.fillStyle = "#7dd3fc"; g.fillRect(ox + q.x * esc - 1.5, oy + q.y * esc - 1.5, 3, 3); }
+        if (helicoptero.activo) { g.fillStyle = "#ff2a4d"; g.beginPath(); g.arc(ox + helicoptero.x * esc, oy + helicoptero.y * esc, 4, 0, 6.283); g.fill(); }
         g.fillStyle = "#fff"; g.beginPath(); g.arc(ox + car.x * esc, oy + car.y * esc, 3.5, 0, 6.283); g.fill();
       },
     };
   },
-};
+}; }
 
-export default modulo;
+export default crearFuga(false);

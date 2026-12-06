@@ -169,12 +169,17 @@ function escena(motor: string, t: Tema, rng: Rng, mapa: number): string {
       return s;
     }
     case "electrico": {
-      let s = `<path d="M0 200 L130 96 L190 96 L320 200 Z" fill="#33343e"/><path d="M158 100 L162 100 L170 200 L150 200 Z" fill="#f2f2f2" opacity=".55"/>`;
-      s += `<path d="M120 104 L0 200 L-6 200 L114 104 Z" fill="${d}"/><path d="M200 104 L320 200 L326 200 L206 104 Z" fill="${d}"/>`;
-      s += `<g transform="translate(${130 + rng() * 60} 112) scale(.5)"><rect x="-26" y="-14" width="52" height="16" rx="4" fill="${d}"/></g>`;
-      s += `<g transform="translate(160 162)" ${glow(s2)}><path d="M-74 22 Q-76 -4 -52 -12 L52 -12 Q76 -4 74 22 Z" fill="${s2}"/><rect x="-44" y="-26" width="88" height="16" rx="6" fill="#0d0d12"/><rect x="-36" y="-36" width="24" height="22" rx="7" fill="#000" opacity=".55"/><rect x="12" y="-36" width="24" height="22" rx="7" fill="#000" opacity=".55"/><rect x="-64" y="0" width="128" height="4" fill="#ff2a4d"/><rect x="-72" y="6" width="20" height="22" rx="5" fill="#111"/><rect x="52" y="6" width="20" height="22" rx="5" fill="#111"/></g>`;
-      s += `<path d="M262 22 L246 52 L258 52 L248 78 L274 44 L262 44 L272 22 Z" fill="${a}" ${glow(a)}/>`;
-      s += `<rect x="18" y="20" width="58" height="22" rx="4" fill="none" stroke="#fff" stroke-width="2"/><rect x="76" y="27" width="4" height="8" fill="#fff"/><rect x="21" y="23" width="${20 + rng() * 32}" height="16" fill="#3ddc97"/>`;
+      let s = `<rect width="${W}" height="${H}" fill="#0a0a12" opacity=".55"/>`;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+        const x = 8 + i * 80, y = 6 + j * 68;
+        s += `<rect x="${x}" y="${y}" width="56" height="46" fill="${mezclarColor(t.fondo2, s2, 0.25)}"/>`;
+        for (let k = 0; k < 4; k++) if (rng() < 0.55) s += `<rect x="${x + 6 + (k % 2) * 26}" y="${y + 6 + Math.floor(k / 2) * 20}" width="8" height="8" fill="${a}" opacity=".7"/>`;
+      }
+      for (const [x, y] of [[60, 136], [250, 68]]) s += `<g transform="translate(${x} ${y})"><rect x="-21" y="-11" width="42" height="22" rx="7" fill="#e9eef7"/><rect x="-4" y="-9" width="5" height="7" fill="#ff2a4d"/><rect x="-4" y="2" width="5" height="7" fill="#3b82f6"/></g><circle cx="${x}" cy="${y}" r="40" fill="#ff2a4d" opacity=".12"/>`;
+      s += `<ellipse cx="${178}" cy="${128}" rx="30" ry="14" fill="#000" opacity=".35"/>`;
+      s += `<g transform="translate(150 96) rotate(-20) scale(1.6)" ${glow(s2)}><path d="M-22 -4 L-36 0 L-22 4Z M-22 -10 L-34 -7 L-22 -3Z" fill="#7dd3fc" opacity=".9"/><path d="M-22 -10 Q-24 0 -22 10 L14 11 Q25 8 25 0 Q25 -8 14 -11Z" fill="${s2}"/><rect x="-10" y="-8" width="15" height="16" rx="4" fill="#111"/><path d="M6 -8 L10 -7 L10 7 L6 8Z" fill="#bfe9ff" opacity=".7"/></g>`;
+      s += `<g transform="translate(268 150)"><ellipse rx="20" ry="12" fill="#1f2a44"/><rect x="-44" y="-3" width="28" height="6" fill="#1f2a44"/><line x1="-34" y1="0" x2="34" y2="0" stroke="#ddd" stroke-width="3" opacity=".6"/><line x1="0" y1="-34" x2="0" y2="34" stroke="#ddd" stroke-width="3" opacity=".6"/></g>`;
+      s += `<text x="${W - 14}" y="30" text-anchor="end" font-family="sans-serif" font-size="22" fill="#ffd166">★★★★<tspan fill="#ffffff" opacity=".35">☆</tspan></text>`;
       return s;
     }
     case "motogp": {

@@ -4,6 +4,7 @@ import { buscar } from "@/lib/catalogo/consultas";
 import { parametros, simular } from "../simulador";
 import type { ApiJuego } from "../runtime/tipos";
 import electrico from "./electrico";
+import { pilotoCalles } from "./piloto-calles";
 import motogp from "./motogp";
 
 vi.stubGlobal("window", { devicePixelRatio: 1 });
@@ -15,33 +16,30 @@ function centrar(api: ApiJuego, s: Record<string, number | boolean>, eje = 0.06)
   if (x > eje) e.activar("izq"); else if (x < -eje) e.activar("der");
 }
 
-describe("roadster eléctrico", () => {
-  it("arrancada: salir con la verde y usar el turbo gana en dificultad fácil", () => {
+describe("roadster eléctrico (ciudad con policía y vuelo)", () => {
+  it("juega sin errores y un piloto que maneja por las calles puede ganar", () => {
+    const vs = variantesDe("electrico").filter((x) => x.dificultad <= 1);
     let ganadas = 0;
-    const vs = variantesDe("electrico").filter((v) => v.modo === 0 && v.dificultad === 0).slice(0, 6);
-    for (const v of vs) {
-      const r = simular(electrico, parametros(v), 60, 1, (api, _t, s) => { if (s!.verde) api.entrada.activar("a"); centrar(api, s!); });
-      expect(r.error).toBeUndefined();
+    for (let k = 0; k < 12; k++) {
+      const v = vs[(k * 37) % vs.length];
+      const r = simular(electrico, parametros(v), 300, k + 1, pilotoCalles());
+      expect(r.error, v.id).toBeUndefined();
       if (r.gano) ganadas++;
     }
-    expect(ganadas).toBeGreaterThanOrEqual(5);
+    expect(ganadas).toBeGreaterThan(0);
   });
-  it("arrancada: apretar antes de la verde es largada en falso", () => {
-    const v = variantesDe("electrico").find((x) => x.modo === 0)!;
-    const r = simular(electrico, parametros(v), 10, 1, (api) => api.entrada.activar("a"));
-    expect(r.terminado && !r.gano).toBe(true);
-  });
-  it("autonomía y contrarreloj: un piloto prolijo termina sin errores", () => {
-    for (const modo of [1, 2]) {
-      const vs = variantesDe("electrico").filter((v) => v.modo === modo && v.dificultad <= 1).slice(0, 4);
-      let ganadas = 0;
-      for (const v of vs) {
-        const r = simular(electrico, parametros(v), 200, 1, (api, _t, s) => centrar(api, s!));
-        expect(r.error).toBeUndefined();
-        if (r.gano) ganadas++;
-      }
-      expect(ganadas, `modo ${modo}`).toBeGreaterThanOrEqual(2);
-    }
+  it("volando no te atrapan: la policía no te puede rodear en el aire", () => {
+    const v = variantesDe("electrico").find((x) => x.modo === 1 && x.dificultad === 0)!;
+    let maxAlt = 0, maxArresto = 0;
+    simular(electrico, parametros(v), 40, 1, (api, _t, s) => {
+      const e = api.entrada; e.desactivar("izq"); e.desactivar("der");
+      maxAlt = Math.max(maxAlt, s!.alt as number);
+      if ((s!.alt as number) > 0.3) maxArresto = Math.max(maxArresto, s!.arresto as number);
+      if ((s!.energia as number) > 30) e.activar("a"); else e.desactivar("a");
+      e.activar("abajo");
+    });
+    expect(maxAlt).toBeGreaterThan(0.9);
+    expect(maxArresto).toBeLessThan(3);
   });
 });
 
