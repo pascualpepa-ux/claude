@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #3b5bfd;
+  --color-brand-dark: #2a45d6;
+  --color-brand-soft: #e8edff;
+  --color-vote: #17b26a;
+  --color-vote-dark: #0f8c52;
+  --color-vote-soft: #e3f7ec;
+  --color-page: #f4f6fc;
+  --color-ink: #1b2240;
+  --color-muted: #69708a;
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  ::selection {
+    @apply bg-brand/20;
+  }
+}
+
+@utility card {
+  @apply rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgba(27,34,64,0.06),0_8px_24px_-12px_rgba(27,34,64,0.12)] ring-1 ring-black/[0.04];
+}
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white shadow-[0_6px_16px_-6px_rgba(59,91,253,0.7)] hover:bg-brand-dark;
+}
+@utility btn-ghost {
+  @apply btn bg-brand-soft text-brand hover:bg-brand/15;
+}
+@utility input {
+  @apply w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base text-ink placeholder:text-slate-400 transition outline-none focus:border-brand focus:ring-4 focus:ring-brand/15;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-bold text-ink;
+}
+@utility chip {
+  @apply inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap ring-1 transition;
+}
