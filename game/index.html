@@ -1,4 +1,4 @@
-<title>Heat City</title>
+<title>Heat City India</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;700;800&display=swap">
 <style>
@@ -200,6 +200,12 @@ body.driving .touch, body.driving #help { display: none !important; }
 #login { position: fixed; inset: 0; display: grid; place-items: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: linear-gradient(180deg, rgba(13,10,26,0.1) 0%, rgba(13,10,26,0.75) 70%); overflow-y: auto; padding-block: 16px; }
 @media (max-height: 760px) { #login { place-items: start center; } #loginCard h1 { font-size: clamp(36px, 10vw, 56px); } }
 #loginCard { width: min(420px, 100%); display: grid; gap: 16px; text-align: center; }
+#loginCard .indTitle { display: flex; justify-content: center; gap: 6px; margin: 4px 0 2px; font-family: var(--display); font-size: clamp(28px, 8vw, 46px); letter-spacing: 0.12em; }
+#loginCard .indTitle span:nth-child(1), #loginCard .indTitle span:nth-child(2) { color: #ff9933; }
+#loginCard .indTitle span:nth-child(3) { color: #ffffff; text-shadow: 0 0 10px #1f3fbf; }
+#loginCard .indTitle span:nth-child(4), #loginCard .indTitle span:nth-child(5) { color: #2fbf4a; }
+#introMusic { justify-self: center; margin: 0 auto; display: block; }
+.brand .ind { background: linear-gradient(90deg, #ff9933 0 33%, #ffffff 33% 66%, #2fbf4a 66%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #loginCard h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(48px, 13vw, 88px); line-height: 0.9; background: linear-gradient(180deg, var(--gold), var(--sun) 45%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 18px rgba(255,61,139,0.45)); }
 #loginCard p { margin: 0; color: var(--muted); line-height: 1.5; text-shadow: 0 1px 4px #000; }
 #loginForm { display: grid; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; text-align: left; backdrop-filter: blur(10px); }
@@ -267,7 +273,7 @@ body.driving .touch, body.driving #help { display: none !important; }
 
 <div id="hudWrap" hidden>
   <div class="hud tl">
-    <div class="brand">HEAT CITY</div>
+    <div class="brand">HEAT CITY <span class="ind">INDIA</span></div>
     <div id="zone">—</div>
     <div class="chip" id="carHud" hidden><span id="speed">0 km/h</span><span id="carBar"><i></i></span></div>
     <div class="hudBtns"><button class="btn" id="phBtn" type="button">Teléfono (P)</button><button class="btn" id="qBtn" type="button">Gráficos: Alto</button><button class="btn" id="sndBtn" type="button">Sonido: Sí</button><button class="btn" id="logoutBtn" type="button">Salir</button></div>
@@ -302,7 +308,8 @@ body.driving .touch, body.driving #help { display: none !important; }
 
 <section id="login" hidden>
   <div id="loginCard">
-    <h1>HEAT<br>CITY</h1>
+    <h1>HEAT<br>CITY</h1><div class="indTitle"><span>I</span><span>N</span><span>D</span><span>I</span><span>A</span></div>
+    <button class="btn" id="introMusic" type="button">🔊 Música</button>
     <p>Elegí tu nombre. Tu plata, tus propiedades y tu progreso se guardan con ese nombre.</p>
     <form id="loginForm" autocomplete="off">
       <label>Elegí tu personaje</label>
@@ -337,7 +344,7 @@ body.driving .touch, body.driving #help { display: none !important; }
   <div class="inner"><div id="shopCard"></div></div>
 </section>
 
-<div id="loading">HEAT CITY<small id="loadingMsg">Construyendo la ciudad…</small></div>
+<div id="loading">HEAT CITY INDIA<small id="loadingMsg">Construyendo la ciudad…</small></div>
 <div id="err" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -1509,6 +1516,7 @@ function updateAmbience(dt, now) {
 const STATIONS = [
   { name: 'Neon 96.1', style: 'synthwave', bpm: 100, wave: 'sawtooth', chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], bass: [0, 2, 4, 6, 8, 10, 12, 14], arp: true },
   { name: 'Calor FM', style: 'dembow', bpm: 96, wave: 'square', chords: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52]], kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 3, 6, 8, 11, 14], arp: false },
+  { name: 'Desi Dhol FM', style: 'bhangra', bpm: 104, wave: 'sawtooth', chords: [[50, 54, 57], [50, 54, 57], [48, 52, 55], [47, 50, 55]], kick: [0, 6, 8, 14], snare: [3, 7, 11, 15], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 8], arp: false },
   { name: 'Bahía Lo-Fi', style: 'lofi', bpm: 76, wave: 'triangle', chords: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], kick: [0, 7, 10], snare: [4, 12], hat: [0, 3, 6, 8, 11, 14], bass: [0, 6, 10], arp: false }
 ];
 const RADIO = { on: (() => { try { return localStorage.getItem('hc_radio') !== 'off'; } catch (e) { return true; } })(), st: 0, next: 0, step: 0, out: null, playing: false };
@@ -1522,19 +1530,26 @@ function radioStep(S, step, t, dest) {
   if (s === 0) for (const n of ch) { const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o.type = S.wave; o.frequency.value = mtof(n + 12); o.detune.value = (Math.random() - 0.5) * 12; f.type = 'lowpass'; f.frequency.value = S.style === 'synthwave' ? 1400 : 900; const L = beat * 16; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03, t + 0.15); g.gain.setValueAtTime(0.03, t + L - 0.2); g.gain.linearRampToValueAtTime(0.0001, t + L); o.connect(f).connect(g).connect(dest); o.start(t); o.stop(t + L + 0.05); }
   if (S.arp && s % 2 === 0) tone(t, mtof(ch[(s / 2) % ch.length] + 24), beat * 1.6, 'square', 0.018, dest);
   if (S.style === 'dembow' && s % 4 === 2) tone(t, mtof(ch[1] + 24), beat, 'triangle', 0.03, dest);
+  if (S.style === 'bhangra') {   // tumbi: riff punteado con segunda menor, estilo bhangra
+    const riff = [0, null, 7, 8, 7, null, 4, 5, 4, null, 1, 0, 4, null, 7, null], iv = riff[s];
+    if (iv !== null) { const f = mtof(62 + iv + (bar === 3 && s > 8 ? 2 : 0) + 12); tone(t, f, beat * 0.9, 'square', 0.028, dest); tone(t, f * 2, beat * 0.4, 'triangle', 0.012, dest); }
+  }
 }
 function updateRadio() {
   if (!AC || !audioBus()) return;
   const club = interior && (interior.kind === 'vip' || interior.kind === 'casino' || (interior.kind === 'venue' && G.inside && G.inside.category !== 'comida'));
-  const want = (RADIO.on && (G.inCar && !car.userData.boat || G.plane)) || club;
+  const intro = G.mode === 'login' && INTRO.on;
+  const want = intro || (RADIO.on && (G.inCar && !car.userData.boat || G.plane)) || club;
   if (!RADIO.out) { RADIO.out = AC.createGain(); RADIO.out.gain.value = 0; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; RADIO.out.connect(f).connect(MASTER); RADIO.filter = f; }
-  RADIO.out.gain.setTargetAtTime(want ? (club ? 0.55 : 0.4) : 0, AC.currentTime, 0.2);
-  RADIO.filter.frequency.setTargetAtTime(club ? 2200 : 6000, AC.currentTime, 0.2);   // en el boliche suena "a través de la pared"
+  RADIO.out.gain.setTargetAtTime(want ? (club || intro ? 0.55 : 0.4) : 0, AC.currentTime, 0.2);
+  RADIO.filter.frequency.setTargetAtTime(club && !intro ? 2200 : 6000, AC.currentTime, 0.2);   // en el boliche suena "a través de la pared"
   if (!want) { RADIO.playing = false; return; }
-  const S = STATIONS[club ? 1 : RADIO.st];
+  const S = STATIONS[intro ? 2 : club ? 1 : RADIO.st];
+  if (intro && RADIO.playing && RADIO.step % 128 === 0 && RADIO.lastShout !== RADIO.step && window.speechSynthesis) { RADIO.lastShout = RADIO.step; try { const u = new SpeechSynthesisUtterance('Balle balle!'); u.rate = 1.1; u.pitch = 1.3; u.volume = 0.6; speechSynthesis.speak(u); } catch (e) {} }
   if (!RADIO.playing) { RADIO.playing = true; RADIO.next = AC.currentTime + 0.1; RADIO.step = 0; }
   while (RADIO.next < AC.currentTime + 0.2) { radioStep(S, RADIO.step, RADIO.next, RADIO.out); RADIO.next += 60 / S.bpm / 4; RADIO.step++; }
 }
+const INTRO = { on: true };
 function radioButton() {
   if (!RADIO.on) { RADIO.on = true; RADIO.st = 0; } else if (RADIO.st < STATIONS.length - 1) RADIO.st++; else RADIO.on = false;
   try { localStorage.setItem('hc_radio', RADIO.on ? 'on' : 'off'); } catch (e) {}
@@ -1887,6 +1902,8 @@ $('tGun').onclick = () => G.mode === 'play' && cycleWeapon();
 function jump() { if (G.mode !== 'play' || G.inCar || G.swimming || (player.userData.down > 0) || G.jumpH > 0.01 || ELEV) return; G.jumpV = 7.2; G.jumpH = 0.001; SFX.jump(); }
 $('tJump').addEventListener('pointerdown', e => { e.preventDefault(); audio(); jump(); });
 $('sndBtn').onclick = () => { audio(); setSound(!soundOn); };
+$('introMusic').onclick = () => { const first = !AC; audio(); if (!soundOn) setSound(true); if (!first) INTRO.on = !INTRO.on; RADIO.playing = false; $('introMusic').textContent = INTRO.on ? '🔇 Silenciar' : '🔊 Música'; };
+$('login').addEventListener('pointerdown', e => { if (!AC && e.target.id !== 'introMusic') { audio(); $('introMusic').textContent = '🔇 Silenciar'; } }, { capture: true });
 $('dFly').addEventListener('pointerdown', e => { e.preventDefault(); toggleFly(); });
 $('dMissile').addEventListener('pointerdown', e => { e.preventDefault(); if (G.tank) fireShell(); else fireMissile(); });
 $('dRadio').addEventListener('pointerdown', e => { e.preventDefault(); radioButton(); });
@@ -2314,7 +2331,7 @@ function renderPhone() {
   let body = '';
   if (PH.screen === 'home') {
     const unread = (G.sms || []).filter(m => !m.read).length;
-    body = `<div class="ph-home"><div class="ph-clock">${fmt(G.minutes)}</div><div class="ph-date">Heat City</div>
+    body = `<div class="ph-home"><div class="ph-clock">${fmt(G.minutes)}</div><div class="ph-date">Heat City India</div>
       <div class="ph-apps">
         <button class="ph-app" data-go="contacts" type="button"><span style="background:#3ddc97">☎</span>Contactos</button>
         <button class="ph-app" data-go="msgs" type="button"><span style="background:#3a7bd5">✉${unread ? `<b>${unread}</b>` : ''}</span>Mensajes</button>
@@ -4720,7 +4737,7 @@ function loop(now) {
   if (G.mode === 'play' || G.mode === 'map' || G.mode === 'shop' || G.mode === 'dead' || G.mode === 'phone') { G.minutes = (G.minutes + dt) % 1440; if (G.heistCooldown > 0) G.heistCooldown -= dt; }
   if (G.mode === 'play') update(dt);
   if (G.mode !== 'boot') { updateTraffic(dt); updatePeds(dt, now); updateCombat(dt, now); if (G.mode === 'play') { checkMission(dt); updateHeist(dt); updateLucy(dt, now); updateVictims(dt, now); updateCash(dt, now); updateBoats(dt, now); updateDog(dt, now); if (ESC) updateEscape(dt); if (ghosts.length) updateGhosts(dt); if (FIRES.length) updateFires(dt); if (missiles.length) updateMissiles(dt); if (G.mode === 'play') updateBase(dt); if (G.waypoint && G.waypoint.follow) { const f = G.waypoint.follow.position; G.waypoint.wx = f.x; G.waypoint.wz = f.z; const mm = M2W(f.x, f.z); G.waypoint.mx = mm.mx; G.waypoint.my = mm.my; beam.position.set(f.x, 80, f.z); } } if (G.mode === 'play') { if (G.inCar) { carVsTraffic(); carVsPeds(); } else if (!G.plane && !PARA && !G.tank) pedVsTraffic(); } }
-  updateSparks(dt); updateSmoke(dt); if (AC && G.user) { updateAmbience(dt, now); updateRadio(); }
+  updateSparks(dt); updateSmoke(dt); if (AC && G.user) updateAmbience(dt, now); if (AC && (G.user || G.mode === 'login')) updateRadio();
   if ((skyTick += dt) > 0.5) { skyTick = 0; updateSky(false); }
   if (G.inside) updateInterior(dt, now); else { scene.fog.density = (G.plane && G.plane.userData.air) || PARA ? 0.0007 : 0.0011; if (inLights[0] && inLights[0].intensity) inLights.forEach(l => l.intensity = 0); }
   } catch (e) { console.error(e); }
