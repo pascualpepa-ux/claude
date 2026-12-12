@@ -165,6 +165,7 @@ body.driving .touch, body.driving #help { display: none !important; }
   #tRun.on { background: var(--sun); color: var(--night); border-color: var(--sun); }
   #tJump { width: 56px; height: 56px; right: calc(204px + env(safe-area-inset-right, 0px)); bottom: calc(26vh + 88px + env(safe-area-inset-bottom, 0px)); font-size: 9px; background: rgba(61,220,151,0.25); border-color: rgba(61,220,151,0.8); }
   #tJump:active { transform: scale(0.92); }
+  #tMusic { width: 48px; height: 48px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); right: calc(260px + env(safe-area-inset-right, 0px)); font-size: 8px; }
   #tMap, #tPhone { width: 48px; height: 48px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); font-size: 10px; }
   #tMap { right: calc(148px + env(safe-area-inset-right, 0px)); }
   #tPhone { right: calc(204px + env(safe-area-inset-right, 0px)); }
@@ -185,6 +186,7 @@ body.driving .touch, body.driving #help { display: none !important; }
   #tMap { right: calc(308px + env(safe-area-inset-right, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
   #tPhone { right: calc(308px + env(safe-area-inset-right, 0px)); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   #tRun { right: calc(376px + env(safe-area-inset-right, 0px)); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+  #tMusic { right: calc(444px + env(safe-area-inset-right, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
   #tJump { right: calc(376px + env(safe-area-inset-right, 0px)); bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
   body #prompt { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); max-width: 34vw; }
 }
@@ -290,7 +292,7 @@ body.driving .touch, body.driving #help { display: none !important; }
   <canvas id="minimap" width="340" height="340" aria-label="Minimapa. Tocá para abrir el mapa"></canvas>
   <div id="help"><kbd>WASD</kbd> moverse/manejar · <kbd>SHIFT</kbd> correr/turbo · <kbd>ESPACIO</kbd> saltar / freno de mano · arrastrá el mouse para mirar<br><kbd>E</kbd> entrar · <kbd>F</kbd> subir / robar cualquier auto · <kbd>M</kbd> mapa<br><kbd>CLIC</kbd> disparar / pegar · <kbd>CLIC DER</kbd> apuntar · <kbd>Q</kbd>/<kbd>1-0</kbd>/ruedita cambiar arma · <kbd>P</kbd> teléfono · hacé clic en el juego para apuntar con el mouse</div>
   <div id="crosshair" hidden><i></i><i></i><i></i><i></i><b></b></div>
-  <div class="touch"><button id="tPhone" type="button">TEL<span id="phoneBadge" hidden>0</span></button><button id="tRun" type="button">CORRER</button><button id="tJump" type="button">SALTAR</button><button id="tGun" type="button">ARMA</button><button id="tShoot" type="button">TIRO</button><button id="tMap" type="button">MAPA</button><button id="tCar" type="button">AUTO</button><button id="tAct" type="button">ENTRAR</button></div>
+  <div class="touch"><button id="tPhone" type="button">TEL<span id="phoneBadge" hidden>0</span></button><button id="tRun" type="button">CORRER</button><button id="tJump" type="button">SALTAR</button><button id="tGun" type="button">ARMA</button><button id="tShoot" type="button">TIRO</button><button id="tMap" type="button">MAPA</button><button id="tMusic" type="button">MÚSICA</button><button id="tCar" type="button">AUTO</button><button id="tAct" type="button">ENTRAR</button></div>
 </div>
 <div id="drive" hidden>
   <div id="wheel" aria-label="Volante: arrastrá para girar"><svg viewBox="-100 -100 200 200" id="wheelSvg"><defs><radialGradient id="rimG" cx="0" cy="-30" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4a4458"/><stop offset="1" stop-color="#151219"/></radialGradient></defs>
@@ -1519,7 +1521,7 @@ const STATIONS = [
   { name: 'Desi Dhol FM', style: 'bhangra', bpm: 104, wave: 'sawtooth', chords: [[50, 54, 57], [50, 54, 57], [48, 52, 55], [47, 50, 55]], kick: [0, 6, 8, 14], snare: [3, 7, 11, 15], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 8], arp: false },
   { name: 'Bahía Lo-Fi', style: 'lofi', bpm: 76, wave: 'triangle', chords: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], kick: [0, 7, 10], snare: [4, 12], hat: [0, 3, 6, 8, 11, 14], bass: [0, 6, 10], arp: false }
 ];
-const RADIO = { on: (() => { try { return localStorage.getItem('hc_radio') !== 'off'; } catch (e) { return true; } })(), st: 0, next: 0, step: 0, out: null, playing: false };
+const RADIO = { on: (() => { try { return localStorage.getItem('hc_radio') !== 'off'; } catch (e) { return true; } })(), st: (() => { try { const v = localStorage.getItem('hc_station'); return v === null ? 2 : Math.max(0, Math.min(3, +v || 0)); } catch (e) { return 2; } })(), next: 0, step: 0, out: null, playing: false };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function radioStep(S, step, t, dest) {
   const bar = Math.floor(step / 16) % 4, s = step % 16, ch = S.chords[bar], beat = 60 / S.bpm / 4;
@@ -1539,9 +1541,10 @@ function updateRadio() {
   if (!AC || !audioBus()) return;
   const club = interior && (interior.kind === 'vip' || interior.kind === 'casino' || (interior.kind === 'venue' && G.inside && G.inside.category !== 'comida'));
   const intro = G.mode === 'login' && INTRO.on;
-  const want = intro || (RADIO.on && (G.inCar && !car.userData.boat || G.plane)) || club;
+  const onFoot = RADIO.on && G.mode === 'play' && !G.inCar && !G.plane && !G.inside;
+  const want = intro || (RADIO.on && (G.inCar && !car.userData.boat || G.plane || G.tank)) || club || onFoot;
   if (!RADIO.out) { RADIO.out = AC.createGain(); RADIO.out.gain.value = 0; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; RADIO.out.connect(f).connect(MASTER); RADIO.filter = f; }
-  RADIO.out.gain.setTargetAtTime(want ? (club || intro ? 0.55 : 0.4) : 0, AC.currentTime, 0.2);
+  RADIO.out.gain.setTargetAtTime(want ? (club || intro ? 0.55 : onFoot ? 0.26 : 0.4) : 0, AC.currentTime, 0.2);
   RADIO.filter.frequency.setTargetAtTime(club && !intro ? 2200 : 6000, AC.currentTime, 0.2);   // en el boliche suena "a través de la pared"
   if (!want) { RADIO.playing = false; return; }
   const S = STATIONS[intro ? 2 : club ? 1 : RADIO.st];
@@ -1552,10 +1555,10 @@ function updateRadio() {
 const INTRO = { on: true };
 function radioButton() {
   if (!RADIO.on) { RADIO.on = true; RADIO.st = 0; } else if (RADIO.st < STATIONS.length - 1) RADIO.st++; else RADIO.on = false;
-  try { localStorage.setItem('hc_radio', RADIO.on ? 'on' : 'off'); } catch (e) {}
+  try { localStorage.setItem('hc_radio', RADIO.on ? 'on' : 'off'); localStorage.setItem('hc_station', RADIO.st); } catch (e) {}
   RADIO.playing = false; audio();
   toast(RADIO.on ? `📻 ${STATIONS[RADIO.st].name}` : '📻 Radio apagada', 1800);
-  $('dRadio').textContent = RADIO.on ? STATIONS[RADIO.st].name.toUpperCase() : 'RADIO';
+  $('dRadio').textContent = RADIO.on ? STATIONS[RADIO.st].name.toUpperCase() : 'RADIO'; $('tMusic').textContent = RADIO.on ? 'MÚSICA' : 'SIN MÚSICA';
 }
 function crashSound(power) {
   if (!AC) return;
@@ -1902,8 +1905,9 @@ $('tGun').onclick = () => G.mode === 'play' && cycleWeapon();
 function jump() { if (G.mode !== 'play' || G.inCar || G.swimming || (player.userData.down > 0) || G.jumpH > 0.01 || ELEV) return; G.jumpV = 7.2; G.jumpH = 0.001; SFX.jump(); }
 $('tJump').addEventListener('pointerdown', e => { e.preventDefault(); audio(); jump(); });
 $('sndBtn').onclick = () => { audio(); setSound(!soundOn); };
+$('tMusic').addEventListener('pointerdown', e => { e.preventDefault(); radioButton(); });
 $('introMusic').onclick = () => { const first = !AC; audio(); if (!soundOn) setSound(true); if (!first) INTRO.on = !INTRO.on; RADIO.playing = false; $('introMusic').textContent = INTRO.on ? '🔇 Silenciar' : '🔊 Música'; };
-$('login').addEventListener('pointerdown', e => { if (!AC && e.target.id !== 'introMusic') { audio(); $('introMusic').textContent = '🔇 Silenciar'; } }, { capture: true });
+$('login').addEventListener('pointerdown', e => { if (e.target.id === 'introMusic') return; if (!AC) { audio(); $('introMusic').textContent = '🔇 Silenciar'; } else if (AC.state === 'suspended') AC.resume(); }, { capture: true });
 $('dFly').addEventListener('pointerdown', e => { e.preventDefault(); toggleFly(); });
 $('dMissile').addEventListener('pointerdown', e => { e.preventDefault(); if (G.tank) fireShell(); else fireMissile(); });
 $('dRadio').addEventListener('pointerdown', e => { e.preventDefault(); radioButton(); });
@@ -4030,7 +4034,7 @@ addEventListener('keydown', e => {
   if (k === 'm' || k === 'tab') { e.preventDefault(); if (G.mode === 'map') closeMap(); else if (G.mode === 'play') openMap(); }
   if (k === 'escape') { if (G.mode === 'map') closeMap(); else if (G.mode === 'shop') closeShop(); else if (G.mode === 'phone') closePhone(); }
   if (k === ' ' && !G.inCar && G.mode === 'play' && !e.repeat) jump();
-  if (k === 'r' && G.mode === 'play' && (G.inCar || G.plane)) radioButton();
+  if (k === 'r' && G.mode === 'play') radioButton();
   if (k === 'h' && G.mode === 'play') toggleFly();
   if (k === 'e') { if (G.mode === 'shop') closeShop(); else if (G.mode === 'play') tryEnter(); }
   if (k === 'f' && G.mode === 'play') toggleCar();
@@ -4132,7 +4136,7 @@ $('loginForm').addEventListener('submit', async e => {
   $('who').textContent = name; $('login').hidden = true; $('hudWrap').hidden = false; $('playBtn').disabled = false; $('loginMsg').textContent = '';
   if (!WEAPON_ORDER.some(w => w !== 'fist' && G.weapons[w] > 0)) G.weapons.pistol = 48;
   G.weapon = WEAPON_ORDER.find(w => w !== 'fist' && G.weapons[w] > 0) || 'fist';
-  G.mode = 'play'; G.camYaw = Math.PI; setGunModel(); updatePhoneBadge(); closePhone(); stopRing();
+  G.mode = 'play'; G.camYaw = Math.PI; setGunModel(); audio(); RADIO.playing = false; if (RADIO.on) setTimeout(() => toast(`📻 Sonando ${STATIONS[RADIO.st].name} · R o MÚSICA para cambiar o apagar`, 4500), 7000); updatePhoneBadge(); closePhone(); stopRing();
   if (!data) { G.job = false; setTimeout(() => pushSMS('Rafa', 'Bienvenido a Heat City. Cuando quieras laburar, llamame (P → Rafa).'), 2500); }
   toast(data ? `Bienvenido de nuevo, ${name}. Tenés ${money(G.money)}.` : `Bienvenido a Heat City, ${name}. Arrancás con ${money(G.money)}.`, 4000);
   saveNow();
