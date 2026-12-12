@@ -1,4 +1,4 @@
-<title>Heat City India</title>
+<title>Grand Heist India</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;700;800&display=swap">
 <style>
@@ -273,7 +273,7 @@ body.driving .touch, body.driving #help { display: none !important; }
 
 <div id="hudWrap" hidden>
   <div class="hud tl">
-    <div class="brand">HEAT CITY <span class="ind">INDIA</span></div>
+    <div class="brand">GRAND HEIST <span class="ind">INDIA</span></div>
     <div id="zone">—</div>
     <div class="chip" id="carHud" hidden><span id="speed">0 km/h</span><span id="carBar"><i></i></span></div>
     <div class="hudBtns"><button class="btn" id="phBtn" type="button">Teléfono (P)</button><button class="btn" id="qBtn" type="button">Gráficos: Alto</button><button class="btn" id="sndBtn" type="button">Sonido: Sí</button><button class="btn" id="logoutBtn" type="button">Salir</button></div>
@@ -308,7 +308,7 @@ body.driving .touch, body.driving #help { display: none !important; }
 
 <section id="login" hidden>
   <div id="loginCard">
-    <h1>HEAT<br>CITY</h1><div class="indTitle"><span>I</span><span>N</span><span>D</span><span>I</span><span>A</span></div>
+    <h1>GRAND<br>HEIST</h1><div class="indTitle"><span>I</span><span>N</span><span>D</span><span>I</span><span>A</span></div>
     <button class="btn" id="introMusic" type="button">🔊 Música</button>
     <p>Elegí tu nombre. Tu plata, tus propiedades y tu progreso se guardan con ese nombre.</p>
     <form id="loginForm" autocomplete="off">
@@ -344,7 +344,7 @@ body.driving .touch, body.driving #help { display: none !important; }
   <div class="inner"><div id="shopCard"></div></div>
 </section>
 
-<div id="loading">HEAT CITY INDIA<small id="loadingMsg">Construyendo la ciudad…</small></div>
+<div id="loading">GRAND HEIST INDIA<small id="loadingMsg">Construyendo la ciudad…</small></div>
 <div id="err" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -2331,7 +2331,7 @@ function renderPhone() {
   let body = '';
   if (PH.screen === 'home') {
     const unread = (G.sms || []).filter(m => !m.read).length;
-    body = `<div class="ph-home"><div class="ph-clock">${fmt(G.minutes)}</div><div class="ph-date">Heat City India</div>
+    body = `<div class="ph-home"><div class="ph-clock">${fmt(G.minutes)}</div><div class="ph-date">Grand Heist India</div>
       <div class="ph-apps">
         <button class="ph-app" data-go="contacts" type="button"><span style="background:#3ddc97">☎</span>Contactos</button>
         <button class="ph-app" data-go="msgs" type="button"><span style="background:#3a7bd5">✉${unread ? `<b>${unread}</b>` : ''}</span>Mensajes</button>
