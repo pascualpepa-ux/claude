@@ -85,8 +85,8 @@ Redactar las Architecture Decision Records que documentan las decisiones arquite
   - DESIGN `docs/design/DESIGN-calorias.md`.
 
 ## Commit
-- Hash: (ver abajo tras commit)
-- Pusheado: (ver abajo)
+- Hash: 43cedf6
+- Pusheado: ✅ 2026-12-13 01:11 — `origin/claude/kind-ritchie-r6rkdg`
 
 ---
 **Icons de estado:** ⬜ Pendiente | 🔄 En progreso | ✅ Listo | 🛑 Bloqueado | ⏭️ Saltado
