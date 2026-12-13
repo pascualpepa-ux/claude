@@ -1,7 +1,7 @@
 ---
 task: calorias
 created: 2026-12-13
-updated: 2026-12-13 00:55
+updated: 2026-12-13 01:00
 status: in-progress
 workflow: WF-FEATURE
 priority: P1
@@ -38,7 +38,7 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 | 1.1 | PRD — requisitos completos | product-manager | ✅ | `steps/STEP-1.1-product-manager.md` | 2026-12-13 00:37 |
 | 1.2 | User stories + AC (Given/When/Then) | business-analyst | ✅ | `steps/STEP-1.2-business-analyst.md` | 2026-12-13 00:45 |
 | 1.3 | Diseño/wireframes/flujos | ui-ux-designer | ✅ | `steps/STEP-1.3-ui-ux-designer.md` | 2026-12-13 00:55 |
-| 1.4 | Recursos, prioridad y asignación de equipo | engineering-manager | ⬜ | `steps/STEP-1.4-engineering-manager.md` | - |
+| 1.4 | Recursos, prioridad y asignación de equipo | engineering-manager | ✅ | `steps/STEP-1.4-engineering-manager.md` | 2026-12-13 01:00 |
 
 ### Phase 2: Arquitectura y Planificación Técnica
 | # | Paso | Agente | Estado | Step file | Completado |
