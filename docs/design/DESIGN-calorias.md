@@ -4,13 +4,13 @@
 
 | Campo | Detalle |
 |---|---|
-| Feature | Contador de Calorías v1.0 (todas las pantallas) |
+| Feature | Contador de Calorías v1.1 (todas las pantallas + onboarding, agua, semana, asistente, tabs) |
 | Autor | UI/UX Designer |
-| Fecha | 2026-12-13 |
-| PRD de referencia | docs/prd/PRD-calorias.md |
-| US de referencia | docs/user-stories/US-calorias.md |
+| Fecha | 2026-12-13 (v1.0) → 2026-12-13 (v1.1) |
+| PRD de referencia | docs/prd/PRD-calorias.md (v1.1) |
+| US de referencia | docs/user-stories/US-calorias.md (US-01..16) |
 | Prototipo base | apps/calorias-prototipo/index.html |
-| Estado | Listo para hand-off a Tech Lead |
+| Estado | v1.1 — Listo para hand-off a Tech Lead |
 
 ---
 
@@ -39,6 +39,14 @@ Los tokens usan la función CSS `light-dark()` para soportar modo oscuro sin cap
 | `--goodbg` | Fondo "bueno" | `#ecfdf3` | `#0f2a1a` |
 | `--bad` | Texto "malo" | `#dc5a5a` | `#f28b8b` |
 | `--badbg` | Fondo "malo" | `#fdf1f1` | `#2c1414` |
+
+#### Tokens de agua y acento suave (v1.1)
+
+| Token | Nombre semántico | Claro | Oscuro |
+|---|---|---|---|
+| `--accs` | Fondo acento suave (chips activos, OptionCard seleccionada) | `#eaf0ff` | `#17213f` |
+| `--water` | Acento agua (ícono, barra, botón +agregar) | `#0ea5e9` | `#38bdf8` |
+| `--waters` | Fondo tarjeta agua (WaterCard) | `#e8f6fd` | `#0f2633` |
 
 #### Uso semántico de colores
 
