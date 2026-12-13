@@ -68,7 +68,7 @@ Diseñar los wireframes (en Markdown/ASCII o descripción estructurada), flujos 
 - next_inputs: `docs/design/DESIGN-calorias.md` (design system + wireframes + componentes + accesibilidad); `docs/prd/PRD-calorias.md` (funcionalidades F1-F4 y estructura de carpetas); `docs/user-stories/US-calorias.md` (8 US con AC en Gherkin y 18 edge cases). El Tech Lead necesita estos tres archivos para el TDD.
 
 ## Commit
-- Hash: (ver abajo)
+- Hash: f628286
 - Pusheado: si
 
 ---
