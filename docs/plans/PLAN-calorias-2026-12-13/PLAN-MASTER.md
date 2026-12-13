@@ -1,7 +1,7 @@
 ---
 task: calorias
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-13 01:11
 status: in-progress
 workflow: WF-FEATURE
 priority: P1
@@ -50,7 +50,7 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 ### Phase 2: Arquitectura y Planificación Técnica
 | # | Paso | Agente | Estado | Step file | Completado |
 |---|------|--------|--------|-----------|------------|
-| 2.1 | ADR — arquitectura (API key, PWA+Capacitor, IndexedDB, asistente IA) | cto | ⬜ | `steps/STEP-2.1-cto.md` | - |
+| 2.1 | ADR — arquitectura (API key, PWA+Capacitor, IndexedDB, escáner, OFF proxy, asistente IA, schema v2, gráficos+tabs) | cto | ✅ | `steps/STEP-2.1-cto.md` | 2026-12-13 01:11 |
 | 2.2 | Sprint plan + task board | project-manager | ⬜ | `steps/STEP-2.2-project-manager.md` | - |
 | 2.3 | TDD + desglose de tareas detallado | tech-lead | ⬜ | `steps/STEP-2.3-tech-lead-tdd.md` | - |
 
@@ -79,10 +79,15 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 - [x] `docs/prd/PRD-calorias.md`
 - [x] `docs/user-stories/US-calorias.md`
 - [x] `docs/design/DESIGN-calorias.md`
-- [ ] `docs/planning/RESOURCE-calorias.md`
-- [ ] `docs/architecture/ADR-calorias-api-key.md`
-- [ ] `docs/architecture/ADR-calorias-pwa-capacitor.md`
-- [ ] `docs/architecture/ADR-calorias-storage.md`
+- [x] `docs/planning/RESOURCE-calorias.md`
+- [x] `docs/architecture/ADR-calorias-001-api-key-servidor.md`
+- [x] `docs/architecture/ADR-calorias-002-pwa-capacitor.md`
+- [x] `docs/architecture/ADR-calorias-003-almacenamiento-local.md`
+- [x] `docs/architecture/ADR-calorias-004-escaner-codigo.md`
+- [x] `docs/architecture/ADR-calorias-005-openfoodfacts-proxy.md`
+- [x] `docs/architecture/ADR-calorias-006-asistente-ia.md`
+- [x] `docs/architecture/ADR-calorias-007-esquema-indexeddb-ampliado.md`
+- [x] `docs/architecture/ADR-calorias-008-graficos-y-navegacion.md`
 - [ ] `docs/planning/SPRINT-calorias-PLAN.md`
 - [ ] `docs/tech-design/TDD-calorias.md`
 - [ ] `apps/calorias/` — codebase completo (Next.js + PWA + Capacitor-ready)
@@ -124,6 +129,7 @@ Ninguno al momento. Pasos 1.5–1.7 dependen del cambio de scope aprobado (ya ap
 | 2026-12-13 00:45 | Paso 1.2 Done — US-calorias.md creado (8 US, 8 BR, 18 EC, diagrama mermaid) + DOCX + PDF | business-analyst |
 | 2026-12-13 00:55 | Paso 1.3 Done — DESIGN-calorias.md (design tokens, wireframes 21 estados, 9 componentes, user flow, a11y, dark mode, safe areas) + DOCX + PDF | ui-ux-designer |
 | 2026-12-13 | Cambio de scope aprobado — PRD v1.1 (F5–F9), pasos 1.5/1.6/1.7 agregados, step files creados | product-manager |
+| 2026-12-13 01:11 | Paso 2.1 Done — 8 ADRs (001 API key / 002 PWA+Capacitor / 003 IndexedDB / 004 escáner / 005 OFF proxy / 006 Asistente IA / 007 schema v2 / 008 gráficos+tabs) + RESOURCE corregido (precios Anthropic $2/$10 MTok, costo 1 000/día ≈ $210/mes vs. $7/mes erróneo) + versiones mayores verificadas (Next 16, Tailwind 4, React 19, TS 5) + DOCX/PDF | cto |
 
 ---
 **Icons de estado:** ⬜ Pendiente | 🔄 En progreso | ✅ Listo | 🛑 Bloqueado | ⏭️ Saltado

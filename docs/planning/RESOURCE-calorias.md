@@ -55,15 +55,20 @@
 | Concepto | Valor |
 |----------|-------|
 | Modelo | `claude-sonnet-5-5` |
-| Precio input (estimado) | ~$3,00 / MTok |
-| Precio output (estimado) | ~$15,00 / MTok |
+| Precio input (verificado 2026-12-13) | **$2,00 / MTok** (fuente: pricing público Anthropic; ver nota al pie) |
+| Precio output (verificado 2026-12-13) | **$10,00 / MTok** (fuente: pricing público Anthropic) |
 | Tokens por llamada | ~1 600 input (prompt + imagen comprimida ≈ 765 tokens) + ~350 output |
-| **Costo estimado por foto analizada** | **~$0,007 USD/análisis** ≈ $0,007 × 1 000 fotos = **~$7 USD/mes** por 1 000 análisis/día |
+| **Costo estimado por foto analizada** | (1 600 × $2 + 350 × $10) / 1 M ≈ **$0,0067 USD/análisis (~$0,007)** |
+| **Costo mensual estimado — 1 000 análisis/día** | ~$0,007 × 1 000 × 30 ≈ **$210 USD/mes** (corrige la cifra anterior de ~$7 USD/mes, que asumía erróneamente 1 000 análisis **totales** al mes en vez de diarios) |
+| **Costo mensual — 100 análisis/día** (uso personal / MVP pequeño) | ~$21 USD/mes |
+| **Costo mensual — 10 análisis/día** (prueba interna) | ~$2 USD/mes |
 | Gestión de API key | Variable de entorno en servidor (`.env.local`), **nunca expuesta al cliente** |
 | Rate limit | Respetar `x-ratelimit-*` headers; implementar retry con backoff exponencial en `/api/analizar-plato` |
 | Fallback si falla la API | Mostrar mensaje de error claro; no bloquear el resto de la app |
 
-> **Nota de costo:** A escalas bajas (uso personal o MVP pequeño), el costo mensual es marginal. Si la app llega a miles de usuarios activos diarios → revisar con CTO estrategia de caching o quota por usuario.
+> **Nota de costo:** A escalas bajas (uso personal o MVP pequeño con decenas de análisis diarios), el costo mensual es marginal. A 1 000 análisis/día (~$210 USD/mes) ya conviene evaluar caching por hash de imagen o quota por usuario. Si la app llega a miles de usuarios activos diarios → revisar con CTO estrategia de caching o quota por usuario.
+>
+> **Verificación de precios (2026-12-13):** cifras confirmadas por relevamiento web — `claude-sonnet-5-5` cotiza $2 input / $10 output por millón de tokens (plano estándar, sin Batch API). Si el proyecto llega a volúmenes altos se puede evaluar Batch API, que reduce 50 % el costo para análisis diferidos.
 
 ### Open Food Facts
 
@@ -101,10 +106,18 @@
 
 3. **Acceso a cámara vía `getUserMedia`:** Implica permisos del navegador y comportamiento distinto en PWA vs. app nativa. El CTO debe validar la estrategia de degradación graceful.
 
-**ADRs esperados del CTO (paso 2.1):**
-- `docs/architecture/ADR-calorias-api-key.md` — gestión y protección de API key Anthropic
-- `docs/architecture/ADR-calorias-pwa-capacitor.md` — decisión PWA como entrega v1 con path hacia Capacitor
-- `docs/architecture/ADR-calorias-storage.md` — IndexedDB como almacenamiento local (sin backend)
+**ADRs producidos por el CTO (paso 2.1 — 2026-12-13):**
+- `docs/architecture/ADR-calorias-001-api-key-servidor.md` — llamadas a Claude solo desde Route Handler, validación imagen, compresión cliente 1568 px, rate limit básico, structured output.
+- `docs/architecture/ADR-calorias-002-pwa-capacitor.md` — PWA con SW propio (no cachea `/api`) + Capacitor con `output: 'export'`, script `build-static.mjs` y `NEXT_PUBLIC_API_BASE` + CORS allowlist.
+- `docs/architecture/ADR-calorias-003-almacenamiento-local.md` — IndexedDB con `idb` detrás de interfaz `Storage`.
+- `docs/architecture/ADR-calorias-004-escaner-codigo.md` — `html5-qrcode` con `BarcodeDetector` nativo como prefijo.
+- `docs/architecture/ADR-calorias-005-openfoodfacts-proxy.md` — proxy OFF con User-Agent, caché CDN, normalización.
+- `docs/architecture/ADR-calorias-006-asistente-ia.md` — asistente IA con agregados anonimizados (nuevo scope).
+- `docs/architecture/ADR-calorias-007-esquema-indexeddb-ampliado.md` — schema v2 con profile + water + assistant_cache (nuevo scope).
+- `docs/architecture/ADR-calorias-008-graficos-y-navegacion.md` — SVG propio para barras + TabBar inferior (nuevo scope).
+
+**Versiones mayores verificadas (2026-12-13, `npm view`):**
+- Next.js 16.5.1 (latest major), Tailwind 4.3.5 (v4), React 19.3.1, TypeScript 5.x recomendado (TS 7.0.2 disponible pero mantenemos TS 5 por estabilidad de tooling según brief del usuario), `idb` 8.0.4, `html5-qrcode` 2.3.9.
 
 ---
 
@@ -113,4 +126,13 @@
 | Rol | Estado |
 |-----|--------|
 | Engineering Manager | ✅ Aprobado — 2026-12-13 |
-| CTO | ⬜ Pendiente (paso 2.1) |
+| CTO | ✅ Aprobado — 2026-12-13 (paso 2.1) |
+
+---
+
+## Historial de revisiones
+
+| Fecha | Revisor | Cambio |
+|---|---|---|
+| 2026-12-13 | Engineering Manager | Versión inicial aprobada (paso 1.4) |
+| 2026-12-13 | CTO | Corrección de precios Anthropic `claude-sonnet-5-5` → **$2 input / $10 output por MTok** (antes se había consignado $3/$15). Corrección del cálculo mensual: 1 000 análisis/día × 30 días × $0,007 ≈ **$210/mes** (antes figuraba erróneamente ~$7/mes, que correspondía a 1 000 análisis **totales/mes**, no diarios). Se añadieron escalones de 10 y 100 análisis/día para referencia. Añadida nota sobre Batch API 50 % OFF para análisis diferidos. Añadidos los 8 ADRs producidos en el paso 2.1 (incluye los 3 nuevos del scope ampliado: asistente IA, schema IndexedDB v2 con profile+water, gráficos y tabs). Añadidas versiones mayores verificadas con `npm view`. CTO aprueba. |
