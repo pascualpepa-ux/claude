@@ -67,9 +67,22 @@ Diseñar los wireframes (en Markdown/ASCII o descripción estructurada), flujos 
 
 - next_inputs: `docs/design/DESIGN-calorias.md` (design system + wireframes + componentes + accesibilidad); `docs/prd/PRD-calorias.md` (funcionalidades F1-F4 y estructura de carpetas); `docs/user-stories/US-calorias.md` (8 US con AC en Gherkin y 18 edge cases). El Tech Lead necesita estos tres archivos para el TDD.
 
-## Commit
-- Hash: f628286
-- Pusheado: si
+## Revisión PM (Two-Eyes §8) — 2026-12-13
+
+| Hallazgo | Acción |
+|---|---|
+| Home wireframe "con datos" mostraba kcal sin Disclaimer day-log (gap EC-D1) | Corregido directamente en DESIGN-calorias.md |
+| Todos los demás criterios del usuario (blanco, Inter, acento, verde/rojo, sin emojis, botones grandes, footer, Disclaimer en /foto y /escanear) | Verificados ✅ |
+| Cobertura US-01 a US-07 | Completa ✅ |
+| Edge cases EC-01 a EC-08 | Todos tienen wireframe dedicado ✅ |
+| Sección "Revisión PM" agregada al final de DESIGN-calorias.md | ✅ |
+| Re-exportado DOCX + PDF | ✅ |
+
+Veredicto PM: **Aprobado con cambio menor** — el diseño puede avanzar al Tech Lead.
+
+## Commits
+- Hash diseño original: f628286
+- Hash revisión PM: (ver siguiente commit)
 
 ---
 **Icons de estado:** ⬜ Pendiente | 🔄 En progreso | ✅ Listo | 🛑 Bloqueado | ⏭️ Saltado

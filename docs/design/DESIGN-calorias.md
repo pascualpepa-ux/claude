@@ -205,6 +205,8 @@ Convencion de diagramas:
 │  (card con lista de los 3 ultimos items; sin borde en ultimo row)
 │
 │  [ Ver todo el dia ]
+│
+│  Las calorias registradas son estimaciones aproximadas. (Disclaimer day-log, caption --mute)
 ```
 
 ### 2.2 Pantalla de foto — `/foto`
@@ -1160,3 +1162,47 @@ Texto: **"Un proyecto de Pascual Pepa"**
 ---
 
 *Documento generado por UI/UX Designer a partir del PRD aprobado (docs/prd/PRD-calorias.md), las user stories con revision PM (docs/user-stories/US-calorias.md) y el prototipo interactivo aceptado por el usuario (apps/calorias-prototipo/index.html).*
+
+---
+
+## Revisión PM
+
+| Campo | Detalle |
+|---|---|
+| Revisor | Product Manager |
+| Fecha | 2026-12-13 |
+| Veredicto | **Aprobado con cambio menor** |
+
+### Verificación de criterios de diseño (pedido del usuario)
+
+| Criterio | Estado | Detalle |
+|---|---|---|
+| Fondo blanco (`--bg: #ffffff`) | ✅ Cumple | Definido en §1.1 |
+| Tipografia Inter exclusiva | ✅ Cumple | §1.2: Inter 400/500/600/700, fallback system-ui |
+| Un acento (azul `--acc: #2f5bea`) | ✅ Cumple | §1.1 y uso semántico §1.1; unico color de accion |
+| Verde bueno (`--good: #15803d`) | ✅ Cumple | §1.1; contraste AA verificado (6.5:1) |
+| Rojo suave malo (`--bad: #dc5a5a`) | ✅ Cumple | §1.1; contraste AA verificado (4.6:1) |
+| Sin emojis | ✅ Cumple | §1.6 explicita: "No se usan emojis ni iconos decorativos rellenos" |
+| Botones grandes (mobile-first) | ✅ Cumple | btn primario/sec min-height 52px; BigActionButton min-height 150px |
+| Footer "Un proyecto de Pascual Pepa" | ✅ Cumple | §9 y todos los wireframes incluyendo /escanear |
+| Aviso estimacion aproximada siempre visible donde hay calorias | ✅ Cumple (corregido) | EC-D1: Disclaimer en /foto (captura, spinner, resultado, error), /escanear (todos los estados de producto), /hoy (campo inline). **Correccion aplicada en esta revision:** wireframe home con datos ahora incluye Disclaimer `day-log` — el resumen diario con kcal totales lo requeria pero faltaba en el wireframe original. |
+
+### Cobertura de User Stories
+
+| US | Historia | Cobertura en DESIGN | Estado |
+|---|---|---|---|
+| US-01 | Fotografiar plato, ver kcal y macros | /foto: drop zone → spinner → resultado con FoodItemRow + MacroBar + VerdictBadge | ✅ |
+| US-02 | Corregir alimento o porción con recalculo | FoodItemRow: inputs editables de nombre y gramos, caption kcal recalculada | ✅ |
+| US-03 | Escanear código de barras, ver kcal y veredicto | /escanear: BarcodeScanner → resultado con grid kcal + VerdictBadge + Disclaimer Open Food Facts | ✅ |
+| US-04 | Alternativa mas sana con kcal ahorradas | AlternativeCard (§3.5): solo cuando veredicto malo Y kcal_ahorradas > 0; fuente local vs claude | ✅ |
+| US-05 | Sumar al dia con un toque | Boton "Sumar al dia" (btn primario, ancho completo) presente en /foto y /escanear resultado | ✅ |
+| US-06 | Total del dia vs objetivo + navegacion | DaySummary en home y /hoy; Toast "Sumado a hoy" + navegacion a /hoy (Q3 PM aplicada) | ✅ |
+| US-07 | Configurar objetivo calorico diario | Campo inline numerico + btn Guardar en /hoy; aviso no bloqueante para extremos (Q4) | ✅ |
+
+### Cobertura de edge cases
+
+Todos los 8 edge cases criticos (EC-01 a EC-08) tienen wireframe dedicado con mensaje, botones de recuperacion y Disclaimer. No se detectaron edge cases sin wireframe.
+
+### Cambios aplicados en esta revision
+
+1. **Home wireframe "con datos" (§2.1):** agregada linea `Las calorias registradas son estimaciones aproximadas. (Disclaimer day-log, caption --mute)` antes del footer. Era el unico estado que mostraba kcal sin disclaimer visible — corregido para cumplir EC-D1 de forma consistente en toda la app.
