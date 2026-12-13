@@ -48,8 +48,8 @@ Redactar el PRD (Product Requirements Document) completo para la app contador de
 - next_inputs: `docs/prd/PRD-calorias.md` (secciones Funcionalidades, Criterios de aceptación e Historias de usuario) como base para el Business Analyst.
 
 ## Commit
-- Hash: (completar tras git commit)
-- Pusheado: (completar tras git push)
+- Hash: 0094940
+- Pusheado: sí — origin/claude/kind-ritchie-r6rkdg
 
 ---
 **Icons de estado:** ⬜ Pendiente | 🔄 En progreso | ✅ Listo | 🛑 Bloqueado | ⏭️ Saltado
