@@ -79,9 +79,9 @@ Realizada por Product Manager el 2026-12-13.
 
 ## Commit
 
-- Hash: 57be738 (paso 1.5 original)
-- Revisión PM (scope): pendiente commit actual
-- Đã push: sí (original); actual: ver abajo
+- Hash: 57be738 (paso 1.5 original — BA)
+- Hash revisión PM (scope): 03fc902
+- Đã push: sí
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
