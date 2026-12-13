@@ -67,10 +67,21 @@ Mínimo esperado:
 - watch_out: Quedan 2 preguntas abiertas para PM (Q5: unificar rango kcal 800–6 000 vs 500–5 000; Q6: límite caracteres preguntas libres). El paso 1.6 (UX) debe leer las BRs nuevas antes de diseñar wireframes de onboarding y agua.
 - next_inputs: `docs/user-stories/US-calorias.md` (US-09–16, BR-09–13), `docs/prd/PRD-calorias.md` v1.1, prototipo `apps/calorias-prototipo/index.html` (referencia visual F5–F9).
 
+## Revisión PM (scope) — Two-Eyes paso 1.5
+
+Realizada por Product Manager el 2026-12-13.
+
+**Q5 — Cerrada:** Rango unificado a 800–6 000 kcal en BR-05, BR-09, US-08, US-09, US-10, flowchart, EC-O2 y tabla Q. Aviso no bloqueante < 1 000 / > 4 000 kcal (Q4) se mantiene.
+
+**Q6 — Cerrada:** 300 caracteres máx. para preguntas libres en asistente; contador visible en cliente; aplicado en BR-12 y US-15 Escenario 3.
+
+**Veredicto:** Aprobado — sin huecos adicionales detectados en US-09–US-16 vs PRD v1.1.
+
 ## Commit
 
-- Hash: 57be738
-- Đã push: sí
+- Hash: 57be738 (paso 1.5 original)
+- Revisión PM (scope): pendiente commit actual
+- Đã push: sí (original); actual: ver abajo
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

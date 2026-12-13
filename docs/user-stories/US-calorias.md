@@ -81,7 +81,7 @@ flowchart TD
     F4 --> F1
 
     G --> G1[Campo numérico\nDefault 2000 kcal — BR-05]
-    G1 --> G2{¿Valor válido\n500-5000?}
+    G1 --> G2{¿Valor válido\n800-6000?}
     G2 -->|No| G3[Marcar campo inválido]
     G3 --> G1
     G2 -->|Sí| G4[Guardar en localStorage\nBR-05]
@@ -221,7 +221,7 @@ kcal_ahorradas = kcal_referencia_original − kcal_referencia_alternativa
 
 ### BR-05: Objetivo calórico diario por defecto
 
-El objetivo calórico por defecto es **2 000 kcal/día** (referencia adulto promedio, OMS). El usuario puede modificarlo en el rango **500–5 000 kcal**. El valor se persiste en `localStorage` bajo la clave `calorias_objetivo_diario`. Si `localStorage` no está disponible (modo privado), se usa 2 000 kcal en memoria durante la sesión activa.
+El objetivo calórico por defecto es **2 000 kcal/día** (referencia adulto promedio, OMS). El usuario puede modificarlo en el rango **800–6 000 kcal**. El valor se persiste en `localStorage` bajo la clave `calorias_objetivo_diario`. Si `localStorage` no está disponible (modo privado), se usa 2 000 kcal en memoria durante la sesión activa.
 
 ---
 
@@ -265,7 +265,7 @@ Reglas adicionales:
 - El cálculo es una estimación de referencia, no personalizada al metabolismo. Se muestra el aviso: "Estimación de referencia — consultá con un profesional de la salud".
 - El valor calculado se muestra como sugerencia; el usuario puede modificarlo antes de confirmar el onboarding.
 - El objetivo final se guarda en `localStorage` bajo la clave `calorias_objetivo_diario` (misma clave que BR-05).
-- **Discrepancia con BR-05:** BR-05 define el rango de configuración manual en la tab Perfil como 500–5 000 kcal, mientras que el onboarding usa 800–6 000 kcal. Ver Q5 (preguntas abiertas para PM).
+- **Rango unificado (Q5 cerrada):** Tanto el onboarding como la configuración manual en la tab Perfil usan el rango **800–6 000 kcal** (decisión PM 2026-12-13). BR-05 y BR-09 están alineados.
 
 ---
 
@@ -325,7 +325,7 @@ La ruta `/api/asistente` recibe exclusivamente datos **agregados**. Nunca viajan
 
 // Pregunta libre
 { tipo: "libre", nombre: string,
-  pregunta: string,
+  pregunta: string,                   // máx. 300 caracteres; validado en cliente antes de enviar
   objetivo_usuario: "bajar" | "mantener" | "músculo" | "sano" }
 ```
 
@@ -786,7 +786,7 @@ BR-05 (objetivo por defecto 2 000 kcal) · BR-06 (cambio de día a medianoche lo
 
 ```gherkin
 Dado que el usuario accede a la pantalla de configuración de objetivo
-Cuando ingresa un número entero entre 500 y 5 000 (kcal) y confirma
+Cuando ingresa un número entero entre 800 y 6 000 (kcal) y confirma
 Entonces el nuevo valor se guarda en localStorage bajo la clave calorias_objetivo_diario
   Y la barra de progreso en /hoy y en la pantalla de inicio se recalcula con el nuevo objetivo de forma inmediata
   Y el valor persiste al cerrar y reabrir la app
@@ -796,10 +796,10 @@ Entonces el nuevo valor se guarda en localStorage bajo la clave calorias_objetiv
 
 ```gherkin
 Dado que el usuario está configurando su objetivo
-Cuando ingresa un valor no numérico, cero, negativo, menor a 500 o mayor a 5 000 kcal
+Cuando ingresa un valor no numérico, cero, negativo, menor a 800 o mayor a 6 000 kcal
 Entonces el campo se marca visualmente como inválido (borde rojo)
   Y no se guarda el nuevo valor
-  Y se muestra el mensaje de validación "Ingresá un valor entre 500 y 5 000 kcal"
+  Y se muestra el mensaje de validación "Ingresá un valor entre 800 y 6 000 kcal"
   Y el último valor guardado (o 2 000 kcal por defecto) sigue en uso
 ```
 
@@ -822,11 +822,11 @@ Entonces se usa 2 000 kcal en memoria durante la sesión activa
 ```
 
 ### Reglas de negocio aplicables
-BR-05 (objetivo por defecto 2 000 kcal, rango válido 500–5 000 kcal)
+BR-05 (objetivo por defecto 2 000 kcal, rango válido 800–6 000 kcal)
 
 ### Edge cases
 - EC-O1: localStorage no disponible → objetivo en memoria, 2 000 kcal, aviso al usuario.
-- EC-O2: objetivo ingresado > 5 000 kcal → rechazar; mensaje de validación.
+- EC-O2: objetivo ingresado > 6 000 kcal o < 800 kcal → rechazar; mensaje de validación.
 
 ### Preguntas abiertas para PM
 - Q4: ¿Se muestra advertencia adicional cuando el objetivo ingresado parece extremo (ej. < 1 000 kcal o > 4 000 kcal) aunque sea técnicamente válido? **Cerrada — decisión PM 2026-12-13: sí, mostrar aviso no bloqueante: "Este objetivo parece inusualmente bajo/alto. ¿Querés continuar?"**
@@ -958,7 +958,7 @@ Entonces la app muestra los campos con valores por defecto (nombre vacío, objet
 ```
 
 ### Reglas de negocio aplicables
-BR-09 (recálculo si cambia deporte/frecuencia) · BR-05 (rango objetivo kcal en Perfil: 500–5 000 kcal — ver Q5)
+BR-09 (recálculo si cambia deporte/frecuencia) · BR-05 (rango objetivo kcal: 800–6 000 kcal)
 
 ### Edge cases
 - EC-ON2: datos ausentes o corruptos → mostrar defaults y permitir completar.
@@ -1236,7 +1236,7 @@ Entonces la app calcula las kcal ya consumidas hoy y el margen calórico restant
 
 ```gherkin
 Dado que el usuario está en la tab Asistente con conexión disponible
-Cuando escribe una pregunta libre en el campo de texto y la envía (ver Q6 para límite de texto)
+Cuando escribe una pregunta libre en el campo de texto (máx. 300 caracteres con contador visible) y la envía
 Entonces la app envía a /api/asistente el payload tipo "libre" (BR-12) con la pregunta y el contexto mínimo
   Y Claude responde de forma contextualizada al objetivo del usuario
   Y la respuesta se muestra debajo del campo de texto
@@ -1335,7 +1335,7 @@ Ninguna regla de negocio numérica — es un requisito de UI y navegación (AC-1
 | EC-D1 | Disclaimer debe estar visible durante estado de carga | US-03 | Visible desde que se carga la pantalla, antes de los resultados |
 | EC-H1 | Objetivo calórico = 0 en localStorage | US-07 | Usar 2 000 kcal por defecto con advertencia visual |
 | EC-O1 | localStorage no disponible (modo privado) | US-08 | Objetivo de 2 000 kcal en memoria; aviso al usuario; sin persistencia |
-| EC-O2 | Objetivo ingresado > 5 000 kcal o < 500 kcal | US-08 | Rechazar con validación; mantener valor anterior |
+| EC-O2 | Objetivo ingresado > 6 000 kcal o < 800 kcal | US-08 | Rechazar con validación; mantener valor anterior |
 | EC-R1 | Gramaje editado vacío o valor ≤ 0 | US-02 | Mantener último valor válido; marcar campo inválido |
 | EC-R2 | Nombre editado sin valores nutricionales conocidos | US-02 | Mostrar "—" en kcal/macros de ese ítem; no crashear |
 | EC-S1 | IndexedDB no disponible (modo privado) | US-06, US-11 | Mensaje de error; botones "Sumar al día" y sumar agua deshabilitados |
@@ -1361,8 +1361,8 @@ Ninguna regla de negocio numérica — es un requisito de UI y navegación (AC-1
 | Q2 | ¿El veredicto "neutro" (Nutri-Score C o fallback ≥ 2 medios) dispara AlternativeCard en algún caso? | **Cerrada 2026-12-13:** no en v1 (ver BR-02 justificación) |
 | Q3 | ¿"Sumar al día" navega automáticamente a /hoy o muestra toast y queda en pantalla actual? | **Cerrada 2026-12-13:** toast + navegar a /hoy |
 | Q4 | ¿Se muestra advertencia no bloqueante cuando el objetivo parece extremo (< 1 000 o > 4 000 kcal dentro del rango válido)? | **Cerrada 2026-12-13:** sí, aviso no bloqueante |
-| Q5 | El rango del objetivo calórico en el onboarding (BR-09: 800–6 000 kcal) difiere del rango de configuración manual en la tab Perfil (BR-05: 500–5 000 kcal). ¿Se unifica el rango? Propuesta BA: usar 800–6 000 en ambos contextos (más seguro en el límite inferior, más flexible para atletas). | Abierta — pendiente decisión PM |
-| Q6 | ¿Hay un límite de caracteres para preguntas libres en el asistente (US-15, BR-12 tipo "libre")? Sin límite podría generar prompts muy costosos en tokens. Propuesta BA: 300 caracteres con contador visible en el campo de texto. | Abierta — pendiente decisión PM |
+| Q5 | El rango del objetivo calórico en el onboarding (BR-09: 800–6 000 kcal) difiere del rango de configuración manual en la tab Perfil (BR-05: 500–5 000 kcal). ¿Se unifica el rango? Propuesta BA: usar 800–6 000 en ambos contextos (más seguro en el límite inferior, más flexible para atletas). | **Cerrada 2026-12-13 (PM):** unificado a 800–6 000 kcal en todos los contextos — BR-05, BR-09, US-08, US-09, US-10. Aviso no bloqueante para objetivos < 1 000 o > 4 000 kcal (ya aprobado en Q4) se mantiene. |
+| Q6 | ¿Hay un límite de caracteres para preguntas libres en el asistente (US-15, BR-12 tipo "libre")? Sin límite podría generar prompts muy costosos en tokens. Propuesta BA: 300 caracteres con contador visible en el campo de texto. | **Cerrada 2026-12-13 (PM):** aceptado — 300 caracteres máx. con contador visible. Validado en cliente antes de enviar a `/api/asistente`. Aplicado en BR-12 y US-15 Escenario 3. |
 
 ---
 
@@ -1373,6 +1373,39 @@ Ninguna regla de negocio numérica — es un requisito de UI y navegación (AC-1
 | Revisor | Product Manager |
 | Fecha | 2026-12-13 |
 | Veredicto | **Aprobado con cambios** |
+
+---
+
+## Revisión PM (scope) — Two-Eyes paso 1.5
+
+| Campo | Detalle |
+|---|---|
+| Revisor | Product Manager |
+| Fecha | 2026-12-13 |
+| Veredicto | **Aprobado — Q5 y Q6 cerradas** |
+
+### Cobertura PRD v1.1
+
+US-09–US-16 cubren todas las funcionalidades del scope v1.1 (F5–F9) con criterios testeables en formato Given/When/Then. BRs (BR-09–BR-13) son consistentes con el PRD. No se detectaron huecos mayores.
+
+### Decisiones PM — Q5 y Q6
+
+| ID | Decisión | Justificación |
+|---|---|---|
+| Q5 | Rango unificado **800–6 000 kcal** en todos los contextos | Un solo rango evita confusión entre onboarding y tab Perfil. El límite inferior 800 kcal es más seguro que 500 (evita objetivos clínicamente peligrosos sin bloquear al usuario). El límite superior 6 000 kcal cubre atletas de alto rendimiento. El aviso no bloqueante para < 1 000 o > 4 000 kcal (decisión Q4) permanece vigente como capa de protección adicional. |
+| Q6 | Límite de **300 caracteres** para preguntas libres con contador visible | Previene prompts excesivos que encarecerían el costo de API. 300 caracteres es suficiente para una pregunta concreta y bien formulada. El contador visible en tiempo real da feedback inmediato al usuario sin bloquearlo hasta llegar al límite. |
+
+### Cambios aplicados en este documento
+
+1. **Flowchart (G2):** `500-5000` → `800-6000`.
+2. **BR-05:** rango actualizado de `500–5 000 kcal` a `800–6 000 kcal`.
+3. **BR-09 nota:** reemplazado el aviso de discrepancia por nota de unificación (Q5 cerrada).
+4. **BR-12 (libre):** agregado comentario `// máx. 300 caracteres; validado en cliente`.
+5. **US-08 (Escenarios 1 y 2):** mensajes de validación y rango actualizados a `800–6 000 kcal`.
+6. **US-10 Reglas:** referencia a `500–5 000 kcal` eliminada; unificado a `800–6 000 kcal`.
+7. **EC-O2 (inline y tabla global):** actualizado a `> 6 000 kcal o < 800 kcal`.
+8. **US-15 Escenario 3:** referencia a Q6 reemplazada por decisión concreta (máx. 300 caracteres).
+9. **Q5 y Q6 (tabla consolidada):** marcadas como cerradas con decisión y justificación.
 
 ### Cobertura PRD
 
