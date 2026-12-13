@@ -1,7 +1,7 @@
 ---
 task: calorias
 created: 2026-12-13
-updated: 2026-12-13 01:00
+updated: 2026-12-13
 status: in-progress
 workflow: WF-FEATURE
 priority: P1
@@ -40,10 +40,17 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 | 1.3 | Diseño/wireframes/flujos | ui-ux-designer | ✅ | `steps/STEP-1.3-ui-ux-designer.md` | 2026-12-13 00:55 |
 | 1.4 | Recursos, prioridad y asignación de equipo | engineering-manager | ✅ | `steps/STEP-1.4-engineering-manager.md` | 2026-12-13 01:00 |
 
+### Phase 1b: Análisis y Diseño — scope v1.1 (NUEVO — cambio de scope 2026-12-13)
+| # | Paso | Agente | Estado | Step file | Completado |
+|---|------|--------|--------|-----------|------------|
+| 1.5 | User stories F5–F9 (onboarding, agua, gráficos, asistente, tabs) | business-analyst | ⬜ | `steps/STEP-1.5-business-analyst-scope.md` | - |
+| 1.6 | Diseño/wireframes F5–F9 | ui-ux-designer | ⬜ | `steps/STEP-1.6-ui-ux-scope.md` | - |
+| 1.7 | Re-estimación de recursos y cronograma v1.1 | engineering-manager | ⬜ | `steps/STEP-1.7-engineering-manager-scope.md` | - |
+
 ### Phase 2: Arquitectura y Planificación Técnica
 | # | Paso | Agente | Estado | Step file | Completado |
 |---|------|--------|--------|-----------|------------|
-| 2.1 | ADR — arquitectura (API key, PWA+Capacitor, IndexedDB) | cto | ⬜ | `steps/STEP-2.1-cto.md` | - |
+| 2.1 | ADR — arquitectura (API key, PWA+Capacitor, IndexedDB, asistente IA) | cto | ⬜ | `steps/STEP-2.1-cto.md` | - |
 | 2.2 | Sprint plan + task board | project-manager | ⬜ | `steps/STEP-2.2-project-manager.md` | - |
 | 2.3 | TDD + desglose de tareas detallado | tech-lead | ⬜ | `steps/STEP-2.3-tech-lead-tdd.md` | - |
 
@@ -84,8 +91,19 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 - [ ] `docs/test-plans/TEST-PLAN-calorias.md`
 - [ ] `docs/devops/DEPLOY-calorias.md`
 
+## Cambio de scope — 2026-12-13
+
+**Trigger:** Usuario solicitó ampliación de scope el 2026-12-13 (audio transcripto). Se incorporan F5–F9: onboarding personalizado, registro de agua, gráficos semanales, asistente IA, UI pro con tabs.
+
+**Impacto:**
+- PRD actualizado a v1.1 (ver `docs/prd/PRD-calorias.md`, sección "Cambio de scope").
+- 3 pasos nuevos insertados antes de 2.1: pasos 1.5 (BA), 1.6 (UX), 1.7 (EM re-estimación).
+- Pasos 2.x en adelante no se modifican todavía — el EM confirma delta real en el paso 1.7.
+- Costo de API adicional por F8 (Asistente IA): ~1000–1500 tokens/consulta — ver R-07 en PRD.
+- Capacitor build se prepara en v1; publicación en stores → v2.
+
 ## Blockers
-Ninguno al momento de creación del plan.
+Ninguno al momento. Pasos 1.5–1.7 dependen del cambio de scope aprobado (ya aprobado).
 
 ## Decisiones / Notas generales
 - API key de Anthropic: SOLO en variable de entorno del servidor (`ANTHROPIC_API_KEY`). Nunca expuesta al cliente. Las rutas `/api/analizar-plato` y `/api/producto/[codigo]` actúan como proxy.
@@ -105,6 +123,7 @@ Ninguno al momento de creación del plan.
 | 2026-12-13 00:37 | Paso 1.1 Done — PRD-calorias.md creado + DOCX + PDF | product-manager |
 | 2026-12-13 00:45 | Paso 1.2 Done — US-calorias.md creado (8 US, 8 BR, 18 EC, diagrama mermaid) + DOCX + PDF | business-analyst |
 | 2026-12-13 00:55 | Paso 1.3 Done — DESIGN-calorias.md (design tokens, wireframes 21 estados, 9 componentes, user flow, a11y, dark mode, safe areas) + DOCX + PDF | ui-ux-designer |
+| 2026-12-13 | Cambio de scope aprobado — PRD v1.1 (F5–F9), pasos 1.5/1.6/1.7 agregados, step files creados | product-manager |
 
 ---
 **Icons de estado:** ⬜ Pendiente | 🔄 En progreso | ✅ Listo | 🛑 Bloqueado | ⏭️ Saltado
