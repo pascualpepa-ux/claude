@@ -51,11 +51,11 @@
 | US-05 | Como usuario, quiero agregar lo que comí a mi registro del día con un solo toque. |
 | US-06 | Como usuario, quiero ver el total de calorías del día comparado con mi objetivo configurable. |
 | US-07 | Como usuario, quiero poder configurar mi objetivo calórico diario. |
-| **Pendiente BA** | F5 Onboarding: nombre, objetivo a mejorar, para qué usa la app, objetivo calórico manual o calculado (deporte + frecuencia). |
-| **Pendiente BA** | F6 Registro de agua: sumar vaso, unidades configurables (ml/cl/vasos), objetivo diario de agua, progreso en vista Hoy. |
-| **Pendiente BA** | F7 Gráficos semanales: barras kcal/día vs objetivo y agua/día, promedios de la semana. |
-| **Pendiente BA** | F8 Asistente IA: resumen diario y semanal generado por Claude desde ruta servidor con datos agregados. |
-| **Pendiente BA** | F9 UI pro: tabs Hoy / Semana / Asistente / Perfil; bar charts; sigue minimalista (blanco, Inter, un acento). |
+| US-09, US-10 | F5 Onboarding: nombre, objetivo a mejorar, para qué usa la app, objetivo calórico manual o calculado (deporte + frecuencia). — **Detallado en paso 1.5** |
+| US-11, US-12 | F6 Registro de agua: sumar vaso, unidades configurables (ml/cl/vasos), objetivo diario de agua, progreso en vista Hoy. — **Detallado en paso 1.5** |
+| US-13 | F7 Gráficos semanales: barras kcal/día vs objetivo y agua/día, promedios de la semana. — **Detallado en paso 1.5** |
+| US-14, US-15 | F8 Asistente IA: resumen diario y semanal generado por Claude desde ruta servidor con datos agregados. — **Detallado en paso 1.5** |
+| US-16 | F9 UI pro: tabs Hoy / Semana / Asistente / Perfil; bar charts; sigue minimalista (blanco, Inter, un acento). — **Detallado en paso 1.5** |
 
 > Las historias "Pendiente BA" deben ser detalladas en el paso 1.5 (Business Analyst — scope v1.1) con formato Given/When/Then, BRs y ACs.
 

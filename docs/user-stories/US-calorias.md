@@ -4,7 +4,7 @@
 
 | Campo | Detalle |
 |---|---|
-| Producto | Contador de Calorías v1.0 |
+| Producto | Contador de Calorías v1.1 |
 | Autor | Business Analyst |
 | Fecha | 2026-12-13 |
 | PRD de referencia | docs/prd/PRD-calorias.md |
@@ -86,6 +86,64 @@ flowchart TD
     G3 --> G1
     G2 -->|Sí| G4[Guardar en localStorage\nBR-05]
     G4 --> B
+```
+
+---
+
+## Flujo de navegación — F5–F9 (scope v1.1)
+
+```mermaid
+flowchart TD
+    START([App abierta]) --> ONBOARDING_CHECK{¿onboarding_complete\nen localStorage?}
+    ONBOARDING_CHECK -->|No| ON1[Paso 1 — Nombre\ncampo obligatorio]
+    ONBOARDING_CHECK -->|Sí| TABS[BottomNav — Tabs]
+
+    ON1 --> ON2[Paso 2 — Qué quiero mejorar\nbajar / mantener / músculo / sano]
+    ON2 --> ON3[Paso 3 — Para qué uso la app\nmultiselección]
+    ON3 --> ON4{Modo objetivo\ncalórico}
+    ON4 -->|Manual| ON4M[Ingresar kcal\n800–6 000 — BR-09]
+    ON4 -->|Deporte| ON4D[Elegir deporte + días/semana\nFórmula BR-09]
+    ON4M --> ON5[Paso 5 — Resumen y confirmación]
+    ON4D --> ON5
+    ON5 --> ON6[Guardar en localStorage\nonboarding_complete = true\ndatos onboarding + objetivo kcal]
+    ON6 --> TABS
+
+    TABS --> TAB_HOY[Tab Hoy — /hoy]
+    TABS --> TAB_SEMANA[Tab Semana — /semana]
+    TABS --> TAB_ASISTENTE[Tab Asistente — /asistente]
+    TABS --> TAB_PERFIL[Tab Perfil — /perfil]
+
+    TAB_HOY --> HOY_AGUA[WaterTracker\nSumar 250 ml — BR-10]
+    HOY_AGUA --> HOY_TOTAL[Progreso agua\nvs objetivo — BR-10]
+    HOY_TOTAL -->|Objetivo alcanzado| HOY_DONE[Indicador verde\nsigue sumando]
+    HOY_TOTAL -->|No alcanzado| HOY_AGUA
+
+    TAB_SEMANA --> SEM_DATA[Leer últimos 7 días\nIndexedDB — BR-06]
+    SEM_DATA --> SEM_CHART[WeeklyBarChart\nkcal/día + agua/día\nrecharts]
+    SEM_CHART --> SEM_KPI[KPIs: promedio kcal\ndías en objetivo — BR-11\nagua promedio]
+    SEM_DATA -->|Sin datos — EC-G2| SEM_EMPTY[Gráficos en 0\nMensaje informativo]
+
+    TAB_ASISTENTE --> AI_LIMIT{¿Límite BR-13\nalcanzado?}
+    AI_LIMIT -->|Sí — EC-AI2| AI_LIMIT_MSG[Mensaje: límite 10/10\nbotón deshabilitado]
+    AI_LIMIT -->|No| AI_CONN{¿Conexión?}
+    AI_CONN -->|No — EC-AI1| AI_OFFLINE[Mensaje: sin conexión]
+    AI_CONN -->|Sí| AI_SELECT[Elegir consulta\nResumen hoy / semana\n¿Qué ceno? / Pregunta libre]
+    AI_SELECT --> AI_DATA{¿Hay datos\npara resumir?}
+    AI_DATA -->|No — EC-AI3| AI_NO_DATA[Mensaje: sin registros\nno llamar API]
+    AI_DATA -->|Sí| AI_CALL[POST /api/asistente\nPayload BR-12]
+    AI_CALL --> AI_RESP{¿Respuesta OK?}
+    AI_RESP -->|Error — EC-AI1| AI_ERROR[Mensaje error + Reintentar\ncontador no sube]
+    AI_RESP -->|OK| AI_RESULT[Resumen generado\npor Claude]
+
+    TAB_PERFIL --> PERF_EDIT[Editar nombre, objetivo kcal,\ndeporte, frecuencia, unidades agua,\nobjetivo agua]
+    PERF_EDIT --> PERF_SAVE[Guardar en localStorage]
+    TAB_PERFIL --> PERF_REHACER[Rehacer onboarding\nEC-ON1]
+    PERF_REHACER --> ON1
+    TAB_PERFIL --> PERF_BORRAR[Borrar todos los datos\nEC-P1]
+    PERF_BORRAR --> PERF_CONFIRM{¿Confirmó?}
+    PERF_CONFIRM -->|No| TAB_PERFIL
+    PERF_CONFIRM -->|Sí| PERF_CLEAR[Limpiar IndexedDB\n+ localStorage]
+    PERF_CLEAR --> ON1
 ```
 
 ---
@@ -185,6 +243,104 @@ Si Open Food Facts no devuelve un tamaño de porción (`serving_size`), la app m
 2. Si se encuentra → usar la alternativa local (incluye nombre y kcal/100 g estimadas).
 3. Si no se encuentra → llamar a Claude con el nombre del alimento, kcal/100 g y veredicto, y pedir respuesta en JSON: `{ "nombre": string, "kcal_por_100g": number }`.
 4. Si Claude devuelve un error, respuesta inválida, o `kcal_por_100g` ≤ 0 → no mostrar el `AlternativeCard` (omisión silenciosa, sin mensaje de error visible).
+
+---
+
+### BR-09: Cálculo del objetivo calórico en onboarding
+
+Fórmula implementada en `lib/onboarding.ts`:
+
+```
+kcal_base           = { "bajar": 1700, "mantener": 2000, "músculo": 2400, "sano": 2000 }[objetivo_mejorar]
+kcal_deporte        = tabla_deportes[deporte_seleccionado]  // kcal/día estimadas; definida en lib/onboarding.ts
+                      (si no selecciona deporte → 0)
+objetivo_calculado  = kcal_base + (kcal_deporte × dias_por_semana / 7)
+objetivo_redondeado = round(objetivo_calculado / 50) × 50   // cincuentena más cercana
+objetivo_final      = clamp(objetivo_redondeado, 800, 6000)
+```
+
+Modo manual: el usuario ingresa directamente un valor en el rango **800–6 000 kcal**.
+
+Reglas adicionales:
+- El cálculo es una estimación de referencia, no personalizada al metabolismo. Se muestra el aviso: "Estimación de referencia — consultá con un profesional de la salud".
+- El valor calculado se muestra como sugerencia; el usuario puede modificarlo antes de confirmar el onboarding.
+- El objetivo final se guarda en `localStorage` bajo la clave `calorias_objetivo_diario` (misma clave que BR-05).
+- **Discrepancia con BR-05:** BR-05 define el rango de configuración manual en la tab Perfil como 500–5 000 kcal, mientras que el onboarding usa 800–6 000 kcal. Ver Q5 (preguntas abiertas para PM).
+
+---
+
+### BR-10: Conversión de unidades de agua
+
+Implementada en `lib/water.ts`. Los datos se almacenan siempre en **ml**; la conversión es solo de visualización.
+
+| Unidad elegida | Incremento por toque | Factor a ml | Ejemplo: 2 000 ml mostrado como |
+|---|---|---|---|
+| ml | 250 ml | × 1 | 2 000 ml |
+| cl | 25 cl | × 10 | 200 cl |
+| vasos | 1 vaso | × 250 | 8 vasos |
+
+Reglas adicionales:
+- 1 vaso = 250 ml (referencia fija en v1; no configurable por el usuario).
+- El objetivo de agua se guarda en `localStorage` bajo la clave `agua_objetivo_ml` (siempre en ml).
+- Rango válido del objetivo: **500–5 000 ml**.
+- Si `agua_objetivo_ml` no existe en `localStorage`, se usa **2 000 ml** (8 vasos) por defecto.
+- Al mostrar progreso, se convierte desde ml a la unidad elegida para visualización.
+
+---
+
+### BR-11: Definición de "día en objetivo" (KPI semanal)
+
+Un día calórico se considera **"en objetivo"** si cumple **ambas** condiciones:
+1. Tiene al menos un ítem de alimento registrado en IndexedDB para esa fecha (BR-06).
+2. `kcal_consumidas ≤ objetivo_calórico_diario`.
+
+No se aplica tolerancia ni cota mínima: un día sin ítems registrados (kcal = 0) **no** cuenta como "en objetivo" aunque 0 ≤ objetivo.
+
+Este KPI se usa en la tab Semana para mostrar "X/7 días en objetivo" y en el promedio de agua (que solo incluye días con al menos 1 registro de agua).
+
+---
+
+### BR-12: Datos enviados al asistente IA
+
+La ruta `/api/asistente` recibe exclusivamente datos **agregados**. Nunca viajan listas de alimentos individuales, fotos ni información personal más allá del primer nombre y el objetivo declarado.
+
+```typescript
+// Resumen diario
+{ tipo: "diario", nombre: string,          // primer token del campo nombre del onboarding
+  objetivo_kcal: number, kcal_consumidas: number,
+  objetivo_agua_ml: number, agua_ml: number,
+  macros: { proteinas_g: number, carbohidratos_g: number, grasas_g: number },
+  objetivo_usuario: "bajar" | "mantener" | "músculo" | "sano" }
+
+// Resumen semanal (promedios de los últimos 7 días con datos)
+{ tipo: "semanal", nombre: string,
+  objetivo_kcal: number, kcal_promedio: number, dias_en_objetivo: number,
+  agua_promedio_ml: number, objetivo_agua_ml: number,
+  objetivo_usuario: "bajar" | "mantener" | "músculo" | "sano" }
+
+// ¿Qué ceno?
+{ tipo: "sugerencia_cena", nombre: string,
+  objetivo_kcal: number, kcal_consumidas: number,
+  objetivo_usuario: "bajar" | "mantener" | "músculo" | "sano" }
+
+// Pregunta libre
+{ tipo: "libre", nombre: string,
+  pregunta: string,
+  objetivo_usuario: "bajar" | "mantener" | "músculo" | "sano" }
+```
+
+El nombre enviado es el primer token (antes del primer espacio) del campo nombre del onboarding. Los datos nunca se persisten en el servidor.
+
+---
+
+### BR-13: Límite de llamadas al asistente IA por día
+
+- Máximo **10 llamadas por día por dispositivo**.
+- El conteo se guarda en `localStorage` bajo las claves `asistente_llamadas_fecha` (fecha local `YYYY-MM-DD`) y `asistente_llamadas_count` (número de llamadas realizadas hoy).
+- El contador se resetea a medianoche hora local del dispositivo (misma lógica que BR-06).
+- Si se alcanza el límite: mostrar mensaje no bloqueante "Alcanzaste el límite de consultas de hoy (10/10). Volvé mañana." y deshabilitar el botón de enviar.
+- El contador **no se incrementa** si la llamada al servidor devuelve error HTTP 5xx o timeout (falla del servidor, no del usuario).
+- Si `localStorage` no está disponible: no aplicar límite (caso excepcional, no bloquear al usuario por falla de storage).
 
 ---
 
@@ -677,6 +833,491 @@ BR-05 (objetivo por defecto 2 000 kcal, rango válido 500–5 000 kcal)
 
 ---
 
+## US-09: F5 — Onboarding al primer uso
+
+**Como** usuario nuevo / **quiero** completar una bienvenida de 5 pasos que me pregunta mi nombre, mis objetivos y cuánto quiero comer al día / **para** que la app esté personalizada para mí desde el primer uso.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: completar onboarding con objetivo calculado por deporte**
+
+```gherkin
+Dado que el usuario abre la app por primera vez y onboarding_complete no existe en localStorage
+Cuando navega automáticamente a app/onboarding/page.tsx
+Entonces ve los 5 pasos del wizard en orden:
+  Paso 1: campo de texto para su nombre (obligatorio, mínimo 1 carácter no espacio)
+  Paso 2: selección única de objetivo a mejorar (bajar peso / mantener / ganar músculo / estar más sano)
+  Paso 3: selección múltiple de para qué usa la app (opciones predefinidas + libre)
+  Paso 4: modo objetivo calórico — elige entre "deporte" (selecciona deporte + días/semana, fórmula BR-09) con valor calculado visible
+  Paso 5: resumen con nombre, objetivo elegido, kcal/día calculadas y aviso "Estimación de referencia — consultá con un profesional de la salud"; botón "Empezar"
+Y al presionar "Empezar" en el paso 5:
+  objetivo calculado se guarda en localStorage (clave calorias_objetivo_diario)
+  datos de onboarding (nombre, objetivo_mejorar, deporte, dias_semana) se guardan en localStorage
+  onboarding_complete = true se guarda en localStorage
+  la app navega a /hoy (tab Hoy)
+  la BottomNav es visible a partir de este momento
+```
+
+**Escenario 2 — Completar onboarding con objetivo manual**
+
+```gherkin
+Dado que el usuario está en el paso 4 del onboarding
+Cuando elige modo "manual" e ingresa un valor entre 800 y 6 000 kcal
+Entonces el valor ingresado se usa como objetivo calórico (sin aplicar la fórmula de BR-09)
+  Y el paso 5 muestra el valor ingresado como objetivo diario
+  Y el aviso de referencia sigue visible
+```
+
+**Escenario 3 — Nombre vacío o solo espacios**
+
+```gherkin
+Dado que el usuario está en el paso 1 del onboarding
+Cuando intenta avanzar al paso 2 con el campo nombre vacío o con solo espacios en blanco
+Entonces el campo se marca visualmente como inválido (borde rojo)
+  Y el avance al siguiente paso no ocurre
+  Y se muestra el mensaje "Ingresá tu nombre para continuar"
+```
+
+**Escenario 4 — Valor manual fuera de rango en paso 4**
+
+```gherkin
+Dado que el usuario está en el paso 4 en modo manual
+Cuando ingresa un valor menor a 800 o mayor a 6 000 kcal
+Entonces el campo se marca como inválido (borde rojo)
+  Y el avance al paso 5 no ocurre
+  Y se muestra el mensaje "Ingresá un valor entre 800 y 6 000 kcal"
+```
+
+**Escenario 5 — Onboarding interrumpido (EC-ON1)**
+
+```gherkin
+Dado que el usuario cerró la app en el paso 2, 3 o 4 del onboarding (antes de completarlo)
+Cuando vuelve a abrir la app
+Entonces onboarding_complete sigue siendo false (o ausente en localStorage)
+  Y la app navega al onboarding nuevamente desde el paso 1
+  Y no se precarga ningún dato parcial del intento anterior (v1 no guarda estado parcial del wizard)
+```
+
+### Reglas de negocio aplicables
+BR-09 (fórmula de objetivo calórico) · BR-05 (clave `calorias_objetivo_diario` en localStorage)
+
+### Edge cases
+- EC-ON1: onboarding interrumpido → retomar desde paso 1 sin estado parcial.
+- EC-ON2: `onboarding_complete = true` pero datos ausentes o corruptos en localStorage → la app ignora el flag, muestra onboarding nuevamente y sobreescribe al completar.
+
+---
+
+## US-10: F5 — Editar datos de onboarding desde Perfil
+
+**Como** usuario / **quiero** editar mi nombre, objetivo, deporte, frecuencia y objetivo calórico desde la tab Perfil / **para** actualizar mi perfil si mis objetivos cambian sin perder el historial.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: editar y guardar objetivo calórico**
+
+```gherkin
+Dado que el usuario está en la tab Perfil con datos de onboarding ya cargados
+Cuando modifica el objetivo calórico a un valor válido (800–6 000 kcal) y presiona "Guardar"
+Entonces el nuevo valor se guarda en localStorage (clave calorias_objetivo_diario)
+  Y la barra de progreso en la tab Hoy se recalcula con el nuevo objetivo de forma inmediata
+  Y el gráfico de la tab Semana actualiza la línea de objetivo
+  Y se muestra el toast "Cambios guardados"
+```
+
+**Escenario 2 — Rehacer onboarding**
+
+```gherkin
+Dado que el usuario está en la tab Perfil
+Cuando presiona "Rehacer bienvenida" y confirma la acción con un diálogo
+Entonces onboarding_complete se elimina de localStorage
+  Y la app navega al flujo de onboarding desde el paso 1
+  Y los datos de onboarding previos no se precargan (empieza desde cero)
+  Y el historial de alimentos y agua en IndexedDB no se elimina
+```
+
+**Escenario 3 — Borrar todos los datos con confirmación (EC-P1)**
+
+```gherkin
+Dado que el usuario está en la tab Perfil
+Cuando presiona "Borrar todos los datos"
+Entonces la app muestra un diálogo de confirmación: "Esta acción eliminará todo tu historial y configuración. ¿Querés continuar?"
+  Y si el usuario confirma: se limpian IndexedDB (historial de alimentos y agua) y localStorage (objetivos, datos de onboarding, contador asistente)
+    Y onboarding_complete se elimina
+    Y la app navega al onboarding desde el paso 1
+  Y si el usuario cancela: no se elimina ningún dato y permanece en la tab Perfil
+```
+
+**Escenario 4 — Datos de perfil ausentes o corruptos (EC-ON2)**
+
+```gherkin
+Dado que localStorage tiene onboarding_complete = true pero los datos de perfil están ausentes o corruptos
+Cuando el usuario accede a la tab Perfil
+Entonces la app muestra los campos con valores por defecto (nombre vacío, objetivo 2 000 kcal, sin deporte seleccionado)
+  Y permite al usuario completar y guardar los datos faltantes
+  Y no genera un crash ni un estado de error irrecuperable
+```
+
+### Reglas de negocio aplicables
+BR-09 (recálculo si cambia deporte/frecuencia) · BR-05 (rango objetivo kcal en Perfil: 500–5 000 kcal — ver Q5)
+
+### Edge cases
+- EC-ON2: datos ausentes o corruptos → mostrar defaults y permitir completar.
+- EC-P1: borrar datos requiere confirmación explícita; sin confirmación no se elimina nada.
+
+---
+
+## US-11: F6 — Registrar agua desde tab Hoy
+
+**Como** usuario / **quiero** sumar vasos de agua con un toque desde la vista de hoy / **para** controlar mi hidratación diaria sin salir de la pantalla principal.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: sumar agua**
+
+```gherkin
+Dado que el usuario está en la tab Hoy con almacenamiento disponible
+Cuando presiona el botón de sumar agua en el componente WaterTracker
+Entonces se registra un incremento de 250 ml en IndexedDB para la fecha actual (BR-06, BR-10)
+  Y el contador de agua del día se actualiza de inmediato (sin recarga de página)
+  Y la barra de progreso de agua muestra el nuevo total en la unidad configurada (ml, cl o vasos)
+  Y si el total supera el objetivo, la barra se muestra en verde indicando objetivo alcanzado (no bloquea sumar más)
+```
+
+**Escenario 2 — Sin datos de agua registrados hoy**
+
+```gherkin
+Dado que el usuario no registró agua hoy (nuevo día o primer uso)
+Cuando accede a la tab Hoy
+Entonces WaterTracker muestra 0 en la unidad configurada frente al objetivo de agua
+  Y el mensaje "Todavía no tomaste agua hoy" (u equivalente) está visible
+```
+
+**Escenario 3 — Cambio de día a medianoche (BR-06)**
+
+```gherkin
+Dado que el usuario sumó agua antes de medianoche
+Cuando abre la app luego de la medianoche
+Entonces el contador de agua de la tab Hoy muestra 0 (el día actual no tiene registros)
+  Y el historial del día anterior sigue en IndexedDB y aparece en la tab Semana
+```
+
+**Escenario 4 — IndexedDB no disponible (EC-S1)**
+
+```gherkin
+Dado que el navegador no permite acceder a IndexedDB
+Cuando el usuario intenta sumar agua
+Entonces el botón de sumar agua se muestra deshabilitado
+  Y se muestra el mensaje "El almacenamiento local no está disponible en este navegador."
+```
+
+### Reglas de negocio aplicables
+BR-06 (fecha a medianoche local) · BR-10 (incremento de 250 ml, conversión de unidades)
+
+### Edge cases
+- EC-S1 (extendido): aplica también a sumar agua (mismo mecanismo de IndexedDB que sumar alimento).
+- EC-W1: objetivo de agua = 0 o inválido en localStorage → usar 2 000 ml (8 vasos) por defecto; aviso visual.
+
+---
+
+## US-12: F6 — Configurar unidades y objetivo de agua
+
+**Como** usuario / **quiero** elegir la unidad de agua (ml, cl, vasos) y definir mi objetivo diario de agua / **para** que el seguimiento use la unidad que yo prefiero y un objetivo acorde a mis necesidades.
+
+### Criterios de aceptación
+
+**Escenario 1 — Cambiar unidad de visualización**
+
+```gherkin
+Dado que el usuario está en la tab Perfil
+Cuando elige una nueva unidad de agua (ml, cl o vasos) y guarda
+Entonces la unidad elegida se guarda en localStorage (clave agua_unidad)
+  Y el WaterTracker en la tab Hoy muestra el total y el objetivo en la nueva unidad de inmediato
+  Y la tab Semana muestra el eje de agua con la nueva unidad
+  Y los valores internos siguen almacenados en ml (BR-10)
+```
+
+**Escenario 2 — Cambiar objetivo de agua**
+
+```gherkin
+Dado que el usuario está en la tab Perfil
+Cuando ingresa un nuevo objetivo de agua entre 500 y 5 000 ml (o su equivalente en la unidad elegida) y guarda
+Entonces el nuevo objetivo se guarda en localStorage (clave agua_objetivo_ml, siempre en ml)
+  Y la barra de progreso de agua en la tab Hoy se recalcula con el nuevo objetivo de inmediato
+  Y el valor persiste al cerrar y reabrir la app
+```
+
+**Escenario 3 — Objetivo de agua fuera de rango**
+
+```gherkin
+Dado que el usuario está configurando el objetivo de agua
+Cuando ingresa un valor equivalente a menos de 500 ml o más de 5 000 ml
+Entonces el campo se marca como inválido (borde rojo)
+  Y no se guarda el nuevo valor
+  Y se muestra el mensaje "Ingresá un valor entre 500 y 5 000 ml"
+  Y el último valor guardado (o 2 000 ml por defecto) sigue en uso
+```
+
+**Escenario 4 — localStorage no disponible (EC-W2)**
+
+```gherkin
+Dado que el navegador no permite acceder a localStorage
+Cuando el usuario intenta configurar unidades u objetivo de agua
+Entonces se usan los valores por defecto en memoria (2 000 ml, unidad vasos)
+  Y se muestra el aviso "La configuración no puede guardarse en este modo de navegación. Se usarán los valores por defecto."
+```
+
+### Reglas de negocio aplicables
+BR-10 (conversión de unidades, objetivo default 2 000 ml, rango 500–5 000 ml)
+
+### Edge cases
+- EC-W1: objetivo = 0 o inválido en localStorage → usar 2 000 ml (8 vasos) por defecto.
+- EC-W2: localStorage no disponible → defaults en memoria, aviso al usuario.
+
+---
+
+## US-13: F7 — Gráficos semanales de calorías y agua
+
+**Como** usuario / **quiero** ver un gráfico de barras de mis calorías y agua de los últimos 7 días / **para** entender mis tendencias semanales y si estoy cumpliendo mis objetivos.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: semana con datos en todos los días**
+
+```gherkin
+Dado que el usuario tiene ítems registrados en IndexedDB para los 7 días (incluido hoy)
+Cuando accede a la tab Semana
+Entonces ve dos bar charts (con recharts o librería aprobada en TDD):
+  Chart 1: barras de kcal por día para los últimos 7 días con una línea horizontal del objetivo calórico
+  Chart 2: barras de agua en ml por día con una línea horizontal del objetivo de agua
+  Eje X: etiquetas de día de la semana (Lun, Mar, ..., Dom) o fecha corta
+Y ve los KPIs: promedio de kcal/día, días en objetivo calórico (BR-11) y promedio de agua/día
+  (los promedios se calculan solo sobre días con al menos 1 ítem registrado)
+Y los días que superaron el objetivo calórico tienen la barra en rojo suave; el resto en el color acento
+```
+
+**Escenario 2 — Semana con días sin datos (EC-G1)**
+
+```gherkin
+Dado que el usuario tiene datos solo para algunos días de la semana (ej. 3 de los 7 días)
+Cuando accede a la tab Semana
+Entonces los días sin datos muestran barras con altura 0 (vacías) en ambos gráficos
+  Y no se genera ni se muestra ningún valor inventado o estimado para esos días
+  Y los KPIs (promedio kcal, días en objetivo, agua promedio) solo consideran los días con al menos 1 ítem registrado
+```
+
+**Escenario 3 — Semana sin ningún dato (EC-G2)**
+
+```gherkin
+Dado que el usuario no tiene ítems registrados en ninguno de los últimos 7 días
+Cuando accede a la tab Semana
+Entonces los gráficos muestran todas las barras en 0
+  Y se muestra el mensaje "Todavía no hay datos registrados esta semana"
+  Y los KPIs muestran "— kcal" y "0/7 días" según corresponda
+```
+
+**Escenario 4 — Cambio de objetivo calórico a mitad de semana**
+
+```gherkin
+Dado que el usuario cambió su objetivo calórico en la tab Perfil
+Cuando accede a la tab Semana
+Entonces la línea de objetivo horizontal refleja el objetivo calórico actual (no el histórico)
+  Y los días previos se comparan contra el objetivo actual (simplificación v1 — sin historial de objetivos)
+```
+
+### Reglas de negocio aplicables
+BR-06 (filtro por fecha local) · BR-10 (unidades de agua para eje Y) · BR-11 (definición "día en objetivo")
+
+### Edge cases
+- EC-G1: días sin datos → barras vacías, no inventadas; promedios solo con días con datos.
+- EC-G2: semana completamente sin datos → gráficos en 0 + mensaje descriptivo.
+
+---
+
+## US-14: F8 — Resumen del día con asistente IA
+
+**Como** usuario / **quiero** pedirle al asistente un resumen de lo que comí y tomé de agua hoy / **para** recibir una evaluación personalizada y una sugerencia de mejora basada en mis objetivos.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: resumen diario con datos disponibles**
+
+```gherkin
+Dado que el usuario tiene al menos 1 ítem registrado hoy y hay conexión disponible
+Cuando accede a la tab Asistente y elige "Resumen de hoy"
+Entonces la app agrega los datos del día según BR-12 (tipo "diario")
+  Y llama a POST /api/asistente con el payload agregado (nunca con datos raw o imágenes)
+  Y muestra un indicador de carga durante la llamada
+  Y cuando recibe la respuesta, muestra el texto generado por Claude
+  Y el tiempo de respuesta es menor a 15 segundos en conexión 4G (AC-15)
+  Y el contador de llamadas del día se incrementa en 1 (BR-13)
+```
+
+**Escenario 2 — Sin datos registrados hoy (EC-AI3)**
+
+```gherkin
+Dado que el usuario no tiene ningún ítem registrado hoy
+Cuando accede a la tab Asistente y elige "Resumen de hoy"
+Entonces la app no llama a /api/asistente
+  Y muestra el mensaje "Todavía no registraste nada hoy. Registrá alimentos o agua para obtener un resumen."
+  Y el contador de llamadas no se incrementa
+```
+
+**Escenario 3 — Sin conexión a internet (EC-AI1)**
+
+```gherkin
+Dado que el dispositivo no tiene conexión a internet
+Cuando el usuario intenta consultar al asistente
+Entonces la app muestra el mensaje "Sin conexión. Revisá tu internet e intentá de nuevo."
+  Y no llama a /api/asistente
+  Y el botón de consulta se mantiene habilitado para reintentar
+  Y el contador de llamadas no se incrementa
+```
+
+**Escenario 4 — Error de la API de Claude (EC-AI1)**
+
+```gherkin
+Dado que el usuario tiene conexión y realizó una consulta al asistente
+Cuando /api/asistente devuelve un error HTTP 5xx o timeout
+Entonces la app muestra el mensaje "No se pudo generar el resumen. Intentá de nuevo más tarde."
+  Y ofrece un botón "Reintentar"
+  Y el contador de llamadas (BR-13) no se incrementa (falla del servidor, no del usuario)
+```
+
+**Escenario 5 — Límite diario de consultas alcanzado (EC-AI2)**
+
+```gherkin
+Dado que el usuario ya realizó 10 consultas al asistente en el día actual (BR-13)
+Cuando intenta realizar una consulta más
+Entonces el botón de enviar está deshabilitado
+  Y se muestra el mensaje "Alcanzaste el límite de consultas de hoy (10/10). Volvé mañana."
+  Y el límite se resetea automáticamente al día siguiente (medianoche local BR-06)
+```
+
+### Reglas de negocio aplicables
+BR-12 (payload enviado al asistente) · BR-13 (límite 10 llamadas/día) · BR-06 (reset a medianoche)
+
+### Edge cases
+- EC-AI1: sin conexión o error de servidor → mensaje + reintentar; contador no incrementa.
+- EC-AI2: límite diario alcanzado → botón deshabilitado + mensaje; reset a medianoche.
+- EC-AI3: sin datos registrados → no llamar a la API; mensaje descriptivo; contador no incrementa.
+
+---
+
+## US-15: F8 — Resumen semanal y preguntas libres al asistente
+
+**Como** usuario / **quiero** pedirle al asistente un resumen de mi semana, una sugerencia de cena y hacerle preguntas libres sobre mi alimentación / **para** obtener orientación personalizada más allá del día actual.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: resumen semanal**
+
+```gherkin
+Dado que el usuario tiene datos en al menos 1 día de los últimos 7 y hay conexión disponible
+Cuando accede a la tab Asistente y elige "Resumen de la semana"
+Entonces la app calcula los promedios de los últimos 7 días (BR-12 tipo "semanal", BR-11)
+  Y llama a POST /api/asistente con el payload agregado de la semana
+  Y muestra el resumen generado por Claude con evaluación semanal y sugerencia personalizada
+  Y el contador de llamadas del día se incrementa en 1 (BR-13)
+```
+
+**Escenario 2 — Happy path: "¿Qué ceno?"**
+
+```gherkin
+Dado que el usuario está en la tab Asistente con conexión disponible
+Cuando elige la opción "¿Qué ceno?"
+Entonces la app calcula las kcal ya consumidas hoy y el margen calórico restante (BR-12 tipo "sugerencia_cena")
+  Y llama a /api/asistente con ese payload
+  Y Claude devuelve una sugerencia de cena contextualizada al objetivo del usuario y al margen restante
+  Y la respuesta se muestra en pantalla
+  Y el contador de llamadas se incrementa en 1
+```
+
+**Escenario 3 — Pregunta libre**
+
+```gherkin
+Dado que el usuario está en la tab Asistente con conexión disponible
+Cuando escribe una pregunta libre en el campo de texto y la envía (ver Q6 para límite de texto)
+Entonces la app envía a /api/asistente el payload tipo "libre" (BR-12) con la pregunta y el contexto mínimo
+  Y Claude responde de forma contextualizada al objetivo del usuario
+  Y la respuesta se muestra debajo del campo de texto
+  Y el contador de llamadas se incrementa en 1
+```
+
+**Escenario 4 — Semana sin datos suficientes (EC-AI3)**
+
+```gherkin
+Dado que el usuario no tiene datos en ninguno de los últimos 7 días
+Cuando elige "Resumen de la semana"
+Entonces la app no llama a /api/asistente
+  Y muestra el mensaje "No hay datos suficientes de la semana para generar un resumen. Registrá alimentos esta semana."
+  Y el contador de llamadas no se incrementa
+```
+
+### Reglas de negocio aplicables
+BR-12 (payload por tipo de consulta) · BR-13 (límite 10 llamadas/día compartido con US-14) · BR-06 · BR-11
+
+### Edge cases
+- EC-AI1: sin conexión o error de servidor → aplica a todas las opciones (resumen diario, semanal, ¿qué ceno?, libre).
+- EC-AI2: límite diario alcanzado → aplica a todas las opciones (un solo contador para los 4 tipos).
+- EC-AI3: sin datos para resumen diario o semanal → no llamar a API; mensaje descriptivo.
+
+### Quy tắc nghiệp vụ: BR-12 · BR-13
+
+---
+
+## US-16: F9 — Navegación por tabs
+
+**Como** usuario / **quiero** navegar entre las secciones Hoy, Semana, Asistente y Perfil con una barra fija en la parte inferior / **para** acceder a todas las funciones de la app con un solo toque desde cualquier pantalla.
+
+### Criterios de aceptación
+
+**Escenario 1 — Happy path: navegación entre tabs**
+
+```gherkin
+Dado que el usuario completó el onboarding y está en cualquier tab
+Cuando toca cualquiera de los 4 íconos en la BottomNav (Hoy / Semana / Asistente / Perfil)
+Entonces la app navega inmediatamente a la tab correspondiente
+  Y el ícono activo se distingue visualmente del resto (color acento vs inactivo)
+  Y la navegación no recarga la página (SPA behavior — no hay flash de pantalla blanca)
+```
+
+**Escenario 2 — Acceso a /foto y /escanear desde tab Hoy**
+
+```gherkin
+Dado que el usuario está en la tab Hoy
+Cuando presiona el botón de acción de foto o escaneo
+Entonces la app navega a /foto o /escanear respectivamente
+  Y la BottomNav sigue visible con "Hoy" marcado como tab activo
+  Y el botón "Volver" (o la navegación del navegador) lleva de regreso a /hoy
+```
+
+**Escenario 3 — Touch targets accesibles (AC-11)**
+
+```gherkin
+Dado que el usuario está en cualquier pantalla de la app con onboarding completado
+Cuando visualiza la BottomNav
+Entonces cada ícono de tab tiene un área de toque mínima de 48 × 48 px (AC-11)
+  Y la BottomNav está fija en la parte inferior de la pantalla en todo momento
+  Y no interfiere con el contenido principal al hacer scroll
+```
+
+**Escenario 4 — Acceso antes de completar onboarding**
+
+```gherkin
+Dado que el usuario no completó el onboarding (onboarding_complete = false o ausente)
+Cuando intenta acceder directamente a cualquier URL de tab (/hoy, /semana, /asistente, /perfil)
+Entonces la app redirige automáticamente a /onboarding
+  Y la BottomNav no es visible durante el flujo de onboarding
+```
+
+### Reglas de negocio aplicables
+Ninguna regla de negocio numérica — es un requisito de UI y navegación (AC-16 del PRD).
+
+### Edge cases
+- Ningún edge case numérico. Validación visual en Escenario 3 (touch targets). Redirección en Escenario 4.
+
+---
+
 ## Tabla de edge cases globales
 
 | ID | Descripción | Stories afectadas | Comportamiento esperado |
@@ -697,8 +1338,18 @@ BR-05 (objetivo por defecto 2 000 kcal, rango válido 500–5 000 kcal)
 | EC-O2 | Objetivo ingresado > 5 000 kcal o < 500 kcal | US-08 | Rechazar con validación; mantener valor anterior |
 | EC-R1 | Gramaje editado vacío o valor ≤ 0 | US-02 | Mantener último valor válido; marcar campo inválido |
 | EC-R2 | Nombre editado sin valores nutricionales conocidos | US-02 | Mostrar "—" en kcal/macros de ese ítem; no crashear |
-| EC-S1 | IndexedDB no disponible (modo privado) | US-06 | Mensaje de error; botón "Sumar al día" deshabilitado |
+| EC-S1 | IndexedDB no disponible (modo privado) | US-06, US-11 | Mensaje de error; botones "Sumar al día" y sumar agua deshabilitados |
 | EC-S2 | Usuario agrega el mismo análisis dos veces | US-06 | Se permiten duplicados en v1 (sin restricción) |
+| EC-ON1 | Onboarding interrumpido a mitad del wizard (pasos 2–4) | US-09 | App retoma desde el paso 1; no se guarda estado parcial del wizard en v1 |
+| EC-ON2 | `onboarding_complete = true` pero datos de perfil ausentes o corruptos | US-09, US-10 | App muestra defaults; permite completar sin crash; sobrescribe al guardar |
+| EC-W1 | Objetivo de agua = 0 o inválido en localStorage | US-11, US-12 | Usar 2 000 ml (8 vasos) por defecto; aviso visual al usuario |
+| EC-W2 | localStorage no disponible para configuración de agua | US-12 | Defaults en memoria (2 000 ml, unidad vasos); aviso al usuario; sin persistencia |
+| EC-G1 | Semana con días sin datos (barras parciales) | US-13 | Barras vacías (no inventadas); promedios calculados solo con días con al menos 1 ítem |
+| EC-G2 | Semana completamente sin datos | US-13 | Todos los gráficos en 0; mensaje descriptivo "sin datos esta semana" |
+| EC-AI1 | Asistente sin conexión o error de API (5xx/timeout) | US-14, US-15 | Mensaje + botón reintentar; contador de llamadas no se incrementa en error de servidor |
+| EC-AI2 | Límite diario de consultas al asistente alcanzado (10/10) | US-14, US-15 | Botón deshabilitado; mensaje con cuenta y reset a medianoche local |
+| EC-AI3 | Sin datos registrados para generar resumen diario o semanal | US-14, US-15 | No llamar a /api/asistente; mensaje descriptivo; contador no incrementa |
+| EC-P1 | Borrar todos los datos sin confirmación explícita | US-10 | El borrado requiere confirmación en diálogo; cancelar no elimina ningún dato |
 
 ---
 
@@ -710,6 +1361,8 @@ BR-05 (objetivo por defecto 2 000 kcal, rango válido 500–5 000 kcal)
 | Q2 | ¿El veredicto "neutro" (Nutri-Score C o fallback ≥ 2 medios) dispara AlternativeCard en algún caso? | **Cerrada 2026-12-13:** no en v1 (ver BR-02 justificación) |
 | Q3 | ¿"Sumar al día" navega automáticamente a /hoy o muestra toast y queda en pantalla actual? | **Cerrada 2026-12-13:** toast + navegar a /hoy |
 | Q4 | ¿Se muestra advertencia no bloqueante cuando el objetivo parece extremo (< 1 000 o > 4 000 kcal dentro del rango válido)? | **Cerrada 2026-12-13:** sí, aviso no bloqueante |
+| Q5 | El rango del objetivo calórico en el onboarding (BR-09: 800–6 000 kcal) difiere del rango de configuración manual en la tab Perfil (BR-05: 500–5 000 kcal). ¿Se unifica el rango? Propuesta BA: usar 800–6 000 en ambos contextos (más seguro en el límite inferior, más flexible para atletas). | Abierta — pendiente decisión PM |
+| Q6 | ¿Hay un límite de caracteres para preguntas libres en el asistente (US-15, BR-12 tipo "libre")? Sin límite podría generar prompts muy costosos en tokens. Propuesta BA: 300 caracteres con contador visible en el campo de texto. | Abierta — pendiente decisión PM |
 
 ---
 

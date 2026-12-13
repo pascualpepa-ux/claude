@@ -1,7 +1,7 @@
 ---
 task: calorias
 created: 2026-12-13
-updated: 2026-12-13 01:11
+updated: 2026-12-13 01:19
 status: in-progress
 workflow: WF-FEATURE
 priority: P1
@@ -43,7 +43,7 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 ### Phase 1b: Análisis y Diseño — scope v1.1 (NUEVO — cambio de scope 2026-12-13)
 | # | Paso | Agente | Estado | Step file | Completado |
 |---|------|--------|--------|-----------|------------|
-| 1.5 | User stories F5–F9 (onboarding, agua, gráficos, asistente, tabs) | business-analyst | ⬜ | `steps/STEP-1.5-business-analyst-scope.md` | - |
+| 1.5 | User stories F5–F9 (onboarding, agua, gráficos, asistente, tabs) | business-analyst | ✅ | `steps/STEP-1.5-business-analyst-scope.md` | 2026-12-13 01:19 |
 | 1.6 | Diseño/wireframes F5–F9 | ui-ux-designer | ⬜ | `steps/STEP-1.6-ui-ux-scope.md` | - |
 | 1.7 | Re-estimación de recursos y cronograma v1.1 | engineering-manager | ⬜ | `steps/STEP-1.7-engineering-manager-scope.md` | - |
 
