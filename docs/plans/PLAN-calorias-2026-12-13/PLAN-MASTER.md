@@ -1,7 +1,7 @@
 ---
 task: calorias
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-13 00:37
 status: in-progress
 workflow: WF-FEATURE
 priority: P1
@@ -35,7 +35,7 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 ### Phase 1: Análisis y Diseño
 | # | Paso | Agente | Estado | Step file | Completado |
 |---|------|--------|--------|-----------|------------|
-| 1.1 | PRD — requisitos completos | product-manager | ⬜ | `steps/STEP-1.1-product-manager.md` | - |
+| 1.1 | PRD — requisitos completos | product-manager | ✅ | `steps/STEP-1.1-product-manager.md` | 2026-12-13 00:37 |
 | 1.2 | User stories + AC (Given/When/Then) | business-analyst | ⬜ | `steps/STEP-1.2-business-analyst.md` | - |
 | 1.3 | Diseño/wireframes/flujos | ui-ux-designer | ⬜ | `steps/STEP-1.3-ui-ux-designer.md` | - |
 | 1.4 | Recursos, prioridad y asignación de equipo | engineering-manager | ⬜ | `steps/STEP-1.4-engineering-manager.md` | - |
@@ -69,7 +69,7 @@ Construir una web app minimalista (Next.js + TypeScript + Tailwind + PWA + Capac
 | 5.3 | Aprobación producción (sin deploy real — sin credenciales) | devops-lead | ⬜ | `steps/STEP-5.3-devops-lead-produccion.md` | - |
 
 ## Artefactos esperados (resumen)
-- [ ] `docs/prd/PRD-calorias.md`
+- [x] `docs/prd/PRD-calorias.md`
 - [ ] `docs/user-stories/US-calorias.md`
 - [ ] `docs/design/DESIGN-calorias.md`
 - [ ] `docs/planning/RESOURCE-calorias.md`
@@ -102,6 +102,7 @@ Ninguno al momento de creación del plan.
 | Fecha | Actualización | Agente |
 |-------|--------------|--------|
 | 2026-12-13 | Plan creado y confirmado por usuario | task-planner |
+| 2026-12-13 00:37 | Paso 1.1 Done — PRD-calorias.md creado + DOCX + PDF | product-manager |
 
 ---
 **Icons de estado:** ⬜ Pendiente | 🔄 En progreso | ✅ Listo | 🛑 Bloqueado | ⏭️ Saltado
