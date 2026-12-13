@@ -24,7 +24,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .back{border:0;background:none;padding:10px 10px 10px 0;font-size:15px;color:var(--mute)}
-.card{border:1px solid var(--line);border-radius:22px;padding:18px;background:var(--bg)}
+.card{border:1px solid light-dark(transparent,var(--line));border-radius:22px;padding:18px;background:var(--bg);box-shadow:0 1px 2px light-dark(rgba(16,24,40,.05),transparent),0 8px 24px light-dark(rgba(16,24,40,.06),transparent)}
 .btn{min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-weight:600;width:100%;padding:0 18px}
 .btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .btn.sm{min-height:44px;width:auto;font-size:14px;border-radius:12px}
@@ -178,6 +178,57 @@ nav button svg{width:24px;height:24px}
 nav button.on{color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.on{opacity:1}
+/* pro */
+.hd{display:flex;align-items:center;gap:12px}
+.me{width:44px;height:44px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.hd>div:nth-child(2){flex:1}.hd h1{font-size:24px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streak{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#c2410c;background:light-dark(#fff4ec,#2c1a0f);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.streak svg{width:15px;height:15px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:18px 0 4px}
+.days button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;color:var(--mute);font-size:12px;font-weight:500}
+.days button b{font-size:15px;color:var(--ink);font-weight:600}
+.days button.on{background:var(--ink);color:light-dark(#c9ced6,#4b5058)}
+.days button.on b{color:var(--bg)}
+.days svg{width:26px;height:26px;transform:rotate(-90deg)}
+.heroc{background:radial-gradient(120% 90% at 100% 0%,#4f78ff 0%,var(--acc) 45%,#2448c9 100%);color:#fff;border-radius:26px;padding:20px;margin-top:12px;box-shadow:0 12px 30px rgba(47,91,234,.28)}
+.heroc .hero{grid-template-columns:140px minmax(0,1fr)}
+.heroc .ring{width:140px;height:140px}
+.heroc .ring span,.heroc .mute{color:rgba(255,255,255,.75)}
+.heroc .st{display:grid;gap:12px}
+.heroc .st p{font-size:13px;color:rgba(255,255,255,.75)}
+.heroc .st b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.mr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+.mr div{display:flex;align-items:center;gap:8px}
+.mr svg{width:34px;height:34px;flex:none;transform:rotate(-90deg)}
+.mr p{font-size:12px;line-height:1.25;color:rgba(255,255,255,.75)}
+.mr p b{display:block;white-space:nowrap;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
+.ins{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;margin-top:12px;font-size:14px;line-height:1.45}
+.ins b{display:block;font-size:13px;color:var(--acc);margin-bottom:2px}
+.ins .go{margin-left:auto;color:var(--mute);font-size:18px;align-self:center}
+.slot{border:0;box-shadow:0 1px 2px light-dark(rgba(16,24,40,.05),transparent),0 8px 24px light-dark(rgba(16,24,40,.06),transparent);border:1px solid light-dark(transparent,var(--line))}
+.sic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.sic svg{width:20px;height:20px}
+.slot .sub{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.slot .bar{height:4px;margin-top:10px}
+.rc{box-shadow:0 1px 2px light-dark(rgba(16,24,40,.05),transparent),0 8px 24px light-dark(rgba(16,24,40,.06),transparent);border:1px solid light-dark(transparent,var(--line))}
+.rc .ph{position:relative;height:118px}
+.rc .ph em{position:absolute;left:10px;top:10px;font-style:normal;font-size:12px;font-weight:600;background:rgba(255,255,255,.9);color:#0f1216;border-radius:999px;padding:3px 9px}
+nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav .fab{align-self:center;justify-self:center;width:56px;height:56px;min-height:56px;border-radius:18px;background:var(--acc);color:#fff;box-shadow:0 8px 20px rgba(47,91,234,.35);margin-top:-22px}
+nav .fab svg{width:26px;height:26px}
+.sheetbg{position:fixed;inset:0;background:rgba(10,12,16,.4);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheetbg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+.sheet .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:440px;margin:0 auto}
+.sheet .grid button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:96px;border:0;border-radius:20px;background:var(--soft);padding:16px;text-align:left;font-weight:600}
+.sheet .grid button svg{width:26px;height:26px;color:var(--acc)}
+.sheet .grid button span{font-size:12px;font-weight:400;color:var(--mute)}
+.anim-ring{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.anim-w{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.anim-h{transition:height .7s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.anim-ring,.anim-w,.anim-h,.sheet,.sheetbg{transition:none}}
 footer{padding-top:36px;text-align:center;font-size:13px;color:var(--mute)}
 .demo{font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
 </style>
@@ -190,9 +241,19 @@ footer{padding-top:36px;text-align:center;font-size:13px;color:var(--mute)}
 <nav id="nav" hidden><div>
  <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Hoy</button>
  <button data-tab="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Semana</button>
+ <button class="fab" id="fab" aria-label="Agregar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
  <button data-tab="asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Asistente</button>
  <button data-tab="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </div></nav>
+<div class="sheetbg" id="sheetbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Agregar" aria-hidden="true"><div class="grab"></div>
+ <p class="mute" style="text-align:center;margin-bottom:14px">¿Qué querés sumar?</p>
+ <div class="grid">
+  <button data-sheet="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto del plato<span>La IA estima las calorías</span></button>
+  <button data-sheet="escanear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Escanear o buscar<span>Productos envasados</span></button>
+  <button data-sheet="receta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Una receta<span>Ideas con sus calorías</span></button>
+  <button data-sheet="agua"><svg viewBox="0 0 20 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 2h16l-2 24H4z"/></svg>Un vaso de agua<span>250 ml</span></button>
+ </div></div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -214,6 +275,11 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 
 /* ---------- comidas del día ---------- */
 const SLOTS=[['desayuno','Desayuno','var(--acc3)'],['almuerzo','Almuerzo','var(--acc)'],['merienda','Merienda y snacks','var(--acc2)'],['cena','Cena','var(--acc4)']];
+const SLOTPCT={desayuno:.25,almuerzo:.35,merienda:.1,cena:.3};
+const SLOTIC={desayuno:['#fff4e0','#d97706','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'],almuerzo:['#eaf0ff','#2f5bea','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg>'],merienda:['#fdf1f6','#db2777','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M11 3v3"/></svg>'],cena:['#eeedfc','#4f46e5','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>']};
+const FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg>';
+const miniRing=(pct,c,w,sz)=>{const R=(sz-w)/2,C=2*Math.PI*R;return `<svg viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="${c[0]}" stroke-width="${w}"/><circle class="anim-ring" cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="${c[1]}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C*(1-Math.min(1,pct))}"/></svg>`};
+function streak(){let n=0;const d=new Date();if(!(store.days[ymd(d)]||[]).length)d.setDate(d.getDate()-1);while((store.days[ymd(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
 const slotName=k=>SLOTS.find(s=>s[0]===k)[1];
 const slotNow=()=>{const h=new Date().getHours();return h<11?'desayuno':h<16?'almuerzo':h<20?'merienda':'cena'};
 let pendingSlot=null;
@@ -307,6 +373,7 @@ function answer(q){q=q.toLowerCase();
  if(/hoy|voy|d[ií]a/.test(q))return sumDay();
  return 'Te puedo resumir tu día o tu semana, decirte cuánto te queda, sugerirte qué comer o pasarte una receta. Probá con "¿Cómo voy hoy?".'}
 
+let vday=today(),lastAnim='';
 let meal=null,photo=null,product=null,code=null,adding=null,recipe=null,cur='hoy',openSlot=null,q='';
 
 /* ---------- onboarding ---------- */
@@ -337,34 +404,38 @@ function onboarding(){const s=ob.step,o=ob;
   <div class="note">Las calorías y el objetivo son estimaciones aproximadas. No reemplazan el consejo de un profesional de la salud.</div>`,1).replace('>Continuar<','>Empezar<').replace('id="obnext"','id="obdone"')}
 
 /* ---------- vistas ---------- */
-const carousel=(id,items)=>`<div class="car" id="${id}" tabindex="0" aria-label="Carrusel">${items.map(x=>`<button class="rc" data-recipe="${x.id}"><div class="ph" style="background:${x.tone};color:var(--acc)">${ICON[x.ic]}</div><div class="bd"><b>${esc(x.n)}</b><span>${x.k} kcal · ${x.min} min · ${slotName(x.slot)}</span></div></button>`).join('')}</div>`;
+const carousel=(id,items)=>`<div class="car" id="${id}" tabindex="0" aria-label="Carrusel">${items.map(x=>`<button class="rc" data-recipe="${x.id}"><div class="ph" style="background:linear-gradient(135deg,${x.tone},light-dark(#fff,var(--soft)));color:var(--acc)"><em>${x.k} kcal</em>${ICON[x.ic]}</div><div class="bd"><b>${esc(x.n)}</b><span>${x.min} min · ${slotName(x.slot)} · ${x.p} g proteína</span></div></button>`).join('')}</div>`;
 const cnav=id=>`<div class="cnav"><button data-car="${id}" data-dir="-1" aria-label="Anterior">‹</button><button data-car="${id}" data-dir="1" aria-label="Siguiente">›</button></div>`;
 const slotSeg=sel=>`<label class="l">¿En qué comida lo sumo?</label><div class="seg" role="group" aria-label="Comida">${SLOTS.map(([k,n])=>`<button data-pslot="${k}" class="${sel===k?'on':''}">${n.split(' ')[0]}</button>`).join('')}</div>`;
 
 const views={
- hoy(){const p=store.profile,kid=isKid(p),t=dayT(),g=store.goal,pct=Math.min(1,t.k/g),left=g-t.k,w=waterOf(),C=2*Math.PI*58;
-  const tg={p:g*.25/4,c:g*.5/4,f:g*.25/9},glasses=Math.min(8,Math.round(w/250)),sug=suggest();
-  return `<div class="top"><p class="mute">${new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}</p>${kid?'<span class="pill">Modo chicos</span>':''}</div>
-  <h1>Hola, ${esc(p.name)}</h1>
-  <div class="card" style="margin-top:16px"><div class="hero">
-   <div class="ring" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${r(t.k)}" aria-label="Calorías de hoy"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="66" cy="66" r="58" fill="none" stroke="${left<0&&!kid?'var(--bad)':'var(--acc)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg>
-    <div>${kid?`<strong>${fmt(t.k)}</strong><span>kcal hoy</span>`:`<strong>${fmt(Math.abs(left))}</strong><span>${left>=0?'kcal restantes':'kcal de más'}</span>`}</div></div>
-   <div class="mac"><p style="font-size:14px"><b>${fmt(t.k)} kcal</b><span>de ${fmt(g)}</span></p>
-    ${[['Proteína',t.p,tg.p,'var(--acc4)'],['Carbohidratos',t.c,tg.c,'var(--acc)'],['Grasa',t.f,tg.f,'var(--acc2)']].map(([n,v,m,c])=>`<div><p>${n}<span>${r(v)} / ${r(m)} g</span></p><div class="bar" role="progressbar" aria-label="${n}" aria-valuenow="${r(v)}" aria-valuemax="${r(m)}"><i style="width:${Math.min(100,v/m*100)}%;background:${c}"></i></div></div>`).join('')}</div>
-  </div></div>
-  <div class="acts"><button class="act p1" data-go="foto">${CAM}<b>Foto del plato</b></button><button class="act p2" data-go="escanear">${SCAN}<b>Escanear o buscar producto</b></button></div>
-  <h2>Comidas de hoy <span class="mute">${fmt(t.k)} kcal</span></h2>
-  ${SLOTS.map(([k,n,c])=>{const es=log().map((e,i)=>({...e,i})).filter(e=>(e.slot||'almuerzo')===k),st=sumE(es).k;
-   return `<div class="slot"><div class="sh"><div style="display:flex;align-items:center;gap:10px"><i style="width:10px;height:10px;border-radius:3px;background:${c}"></i><b>${n}</b></div><div style="display:flex;align-items:center;gap:10px"><span class="k">${st?fmt(st)+' kcal':'—'}</span><button class="plus" data-slot="${k}" aria-label="Agregar a ${n}" aria-expanded="${openSlot===k}">+</button></div></div>
+ hoy(){const p=store.profile,kid=isKid(p),isT=vday===today(),t=dayT(vday),g=store.goal,left=g-t.k,w=waterOf(vday),C=2*Math.PI*60;
+  const tg={p:g*.25/4,c:g*.5/4,f:g*.25/9},glasses=Math.min(8,Math.round(w/250)),sug=suggest(),st=streak();
+  const now=new Date(),strip=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);strip.push(d)}
+  const vd=new Date(vday+'T12:00:00');const tip=(sumDay().match(/<li>(.*?)<\/li>/)||[])[1]||'Registrá tus comidas para recibir consejos.';
+  return `<div class="hd"><div class="me" aria-hidden="true">${esc(p.name.slice(0,1).toUpperCase())}</div><div><p class="mute" style="font-size:13px">${isT?now.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''):'Viendo otro día'}</p><h1>Hola, ${esc(p.name)}</h1></div>${st?`<span class="streak">${FLAME}${st} ${st===1?'día':'días'}</span>`:kid?'<span class="pill" style="margin-left:auto">Modo chicos</span>':''}</div>
+  <div class="days" role="tablist" aria-label="Días de la semana">${strip.map(d=>{const k=ymd(d),tk=dayT(k).k;return `<button role="tab" aria-selected="${k===vday}" class="${k===vday?'on':''}" data-vday="${k}">${d.toLocaleDateString('es-AR',{weekday:'narrow'}).toUpperCase()}<b>${d.getDate()}</b>${miniRing(tk/g,k===vday?['rgba(255,255,255,.2)','#fff']:['var(--line)',tk>g&&!kid?'var(--bad)':'var(--acc)'],3.5,26)}</button>`}).join('')}</div>
+  <div class="heroc"><div class="hero">
+   <div class="ring" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${r(t.k)}" aria-label="Calorías del día"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle class="anim-ring" cx="70" cy="70" r="60" fill="none" stroke="${left<0&&!kid?'#ffb4b4':'#fff'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C*(1-Math.min(1,t.k/g))}"/></svg>
+    <div>${kid?`<strong>${fmt(t.k)}</strong><span>kcal ${isT?'hoy':''}</span>`:`<strong>${fmt(Math.abs(left))}</strong><span>${left>=0?'kcal restantes':'kcal de más'}</span>`}</div></div>
+   <div class="st"><div><p>Consumidas</p><b>${fmt(t.k)}</b></div><div><p>${kid?'Referencia':'Objetivo'}</p><b>${fmt(g)}</b></div><div><p>Agua</p><b>${fmtW(w)}</b></div></div>
+  </div>
+  <div class="mr">${[['Proteína',t.p,tg.p],['Carbos',t.c,tg.c],['Grasa',t.f,tg.f]].map(([n,v,m])=>`<div>${miniRing(v/m,['rgba(255,255,255,.18)','#fff'],5,38)}<p>${n}<b>${r(v)}<span style="opacity:.7;font-weight:500">/${r(m)}g</span></b></p></div>`).join('')}</div></div>
+  ${isT?`<button class="card ins" data-tab="asistente"><div class="avatar">${SPARK}</div><div><b>Tu asistente</b>${tip}</div><span class="go">›</span></button>`:`<div class="stack" style="margin-top:12px"><button class="btn sec" data-vday="${today()}">Volver a hoy</button></div>`}
+  <h2>Comidas ${isT?'de hoy':'del '+vd.toLocaleDateString('es-AR',{weekday:'long',day:'numeric'})} <span class="mute">${fmt(t.k)} kcal</span></h2>
+  ${SLOTS.map(([k,n])=>{const es=log(vday).map((e,i)=>({...e,i})).filter(e=>(e.slot||'almuerzo')===k),sk=sumE(es).k,tgt=g*SLOTPCT[k],ic=SLOTIC[k];
+   return `<div class="slot"><div class="sh"><div style="display:flex;align-items:center;gap:12px"><div class="sic" style="background:light-dark(${ic[0]},var(--soft));color:${ic[1]}">${ic[2]}</div><div><b>${n}</b><p class="sub">${sk?fmt(sk):0} / ${fmt(tgt)} kcal</p></div></div><button class="plus" data-slot="${k}" aria-label="Agregar a ${n}" aria-expanded="${openSlot===k}">+</button></div>
+   <div class="bar"><i class="anim-w" style="width:0;background:${sk>tgt*1.15&&!kid?'var(--bad)':ic[1]}" data-w="${Math.min(100,sk/tgt*100)}"></i></div>
    ${openSlot===k?`<div class="add"><button data-addvia="foto" data-s="${k}">Foto del plato</button><button data-addvia="escanear" data-s="${k}">Producto</button><button data-addvia="receta" data-s="${k}">Receta</button></div>`:''}
    ${es.map(e=>`<div class="it"><span>${esc(e.name)}</span><span style="display:flex;align-items:center;gap:2px;white-space:nowrap" class="mute">${fmt(e.kcal)} kcal<button class="del" data-del="${e.i}" aria-label="Borrar ${esc(e.name)}">×</button></span></div>`).join('')}</div>`}).join('')}
-  <h2>Lo que podés comer ahora ${cnav('c1')}</h2>
+  ${isT?`<h2>Lo que podés comer ahora ${cnav('c1')}</h2>
   <p class="mute" style="margin:-4px 0 10px">${kid?'Ideas para tu '+slotName(slotNow()).toLowerCase()+'.':`Para tu ${slotName(slotNow()).toLowerCase()}, con las ${fmt(Math.max(0,left))} kcal que te quedan.`}</p>
-  ${carousel('c1',sug)}
+  ${carousel('c1',sug)}`:''}
   <h2>Agua</h2>
   <div class="card water"><div class="wtop"><div><strong>${fmtW(w)}</strong><p class="mute">de ${fmtWGoal()}</p></div>
    <div class="seg" style="width:170px" role="group" aria-label="Unidad de agua">${[['ml','ml'],['cl','cl'],['vaso','vasos']].map(([k,t])=>`<button data-unit="${k}" class="${store.unit===k?'on':''}">${t}</button>`).join('')}</div></div>
    <div class="glasses">${Array.from({length:8},(_,i)=>GLASS(i<glasses)).join('')}</div>
+   <div class="bar" style="margin:-4px 0 14px"><i class="anim-w" style="width:0;background:var(--water)" data-w="${Math.min(100,w/store.waterGoal*100)}"></i></div>
    <div class="wbtns"><button class="btn sec" id="wminus" aria-label="Quitar un vaso">−</button><button class="btn" id="wplus">Sumar un vaso (${store.unit==='ml'?'250 ml':store.unit==='cl'?'25 cl':'1 vaso'})</button></div></div>
   <h2>Recetas ${cnav('c2')}</h2>
   ${carousel('c2',RECIPES)}
@@ -377,14 +448,14 @@ const views={
   <h2>Calorías por día</h2><div class="card"><div class="chart">
    ${lines.map(v=>`<div class="grid" style="bottom:calc(24px + ${v/top} * (100% - 24px))"><span>${v>=1000?(v/1000).toString().replace('.',',')+'k':v}</span></div>`).join('')}
    <div class="goal" style="bottom:calc(24px + ${g/top} * (100% - 24px))"></div>
-   <div class="cols" role="img" aria-label="Calorías por día, apiladas por comida. Promedio ${fmt(avg)} kcal.">${w.map((d,i)=>`<button class="col${d.today?' today':''}${d.ex?' ex':''}${i===selDay?' sel':''}" data-day="${i}" aria-label="${d.lab}: ${fmt(d.kc)} kcal">${d.kc>g?'<i class="ov" style="top:calc('+((1-d.kc/top)*100)+'% - 12px)"></i>':''}<div class="stk" style="height:${Math.max(1,d.kc/top*100)}%">${SLOTS.map(([k,,c])=>`<i style="height:${d.kc?d.by[k]/d.kc*100:0}%;background:${c}"></i>`).join('')}</div><small>${d.lab.slice(0,1)}</small></button>`).join('')}</div>
+   <div class="cols" role="img" aria-label="Calorías por día, apiladas por comida. Promedio ${fmt(avg)} kcal.">${w.map((d,i)=>`<button class="col${d.today?' today':''}${d.ex?' ex':''}${i===selDay?' sel':''}" data-day="${i}" aria-label="${d.lab}: ${fmt(d.kc)} kcal">${d.kc>g?'<i class="ov" style="top:calc('+((1-d.kc/top)*100)+'% - 12px)"></i>':''}<div class="stk anim-h" style="height:0" data-h="${Math.max(1,d.kc/top*100)}">${SLOTS.map(([k,,c])=>`<i style="height:${d.kc?d.by[k]/d.kc*100:0}%;background:${c}"></i>`).join('')}</div><small>${d.lab.slice(0,1)}</small></button>`).join('')}</div>
   </div>
   <div class="legend">${SLOTS.map(([,n,c])=>`<span><i style="background:${c}"></i>${n.split(' ')[0]}</span>`).join('')}<span><i style="border-top:1.5px dashed var(--ink);height:0;border-radius:0;opacity:.5"></i>Objetivo ${fmt(g)}</span><span><i style="background:var(--bad);border-radius:50%"></i>Pasado</span></div>
   <div class="detail"><b>${sd.today?'Hoy':sd.lab}</b>: <b>${fmt(sd.kc)} kcal</b>${sd.ex?' (ejemplo)':''}<br><span class="mute">${SLOTS.map(([k,n])=>n.split(' ')[0]+' '+fmt(sd.by[k])).join(' · ')}</span></div></div>
   <h2>Agua por día</h2><div class="card"><div class="chart" style="height:160px">
    ${wl.map(v=>`<div class="grid" style="bottom:calc(24px + ${v/wtop} * (100% - 24px))"><span>${v?(v/1000)+' L':0}</span></div>`).join('')}
    <div class="goal" style="bottom:calc(24px + ${store.waterGoal/wtop} * (100% - 24px))"></div>
-   <div class="cols" role="img" aria-label="Agua por día. Promedio ${fmtW(wa)}.">${w.map(d=>`<div class="col${d.today?' today':''}${d.ex?' ex':''}"><div class="stk" style="height:${Math.max(1,d.w/wtop*100)}%"><i style="height:100%;background:var(--water)"></i></div><small>${d.lab.slice(0,1)}</small></div>`).join('')}</div>
+   <div class="cols" role="img" aria-label="Agua por día. Promedio ${fmtW(wa)}.">${w.map(d=>`<div class="col${d.today?' today':''}${d.ex?' ex':''}"><div class="stk anim-h" style="height:0" data-h="${Math.max(1,d.w/wtop*100)}"><i style="height:100%;background:var(--water)"></i></div><small>${d.lab.slice(0,1)}</small></div>`).join('')}</div>
   </div><div class="legend"><span><i style="background:var(--water)"></i>Agua</span><span><i style="border-top:1.5px dashed var(--ink);height:0;border-radius:0;opacity:.5"></i>Objetivo ${fmtWGoal()}</span></div></div>
   ${anyEx?'<p class="mute" style="margin-top:10px">Las barras más claras son días de ejemplo, para que veas cómo se ve la semana completa.</p>':''}
   <div class="stack"><button class="btn sec" data-q="¿Cómo fue mi semana?">Pedirle el resumen de la semana al asistente</button></div>`},
@@ -460,17 +531,24 @@ function render(){const v=$('#view'),nav=$('#nav'),m=$('#main');
  if(!store.profile){v.innerHTML=onboarding();nav.hidden=true;m.classList.add('full');return}
  if(cur==='receta'&&!recipe)cur='hoy';
  nav.hidden=!TABS.includes(cur);m.classList.toggle('full',nav.hidden);
- nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===cur));
+ nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===cur));
  v.innerHTML=views[cur]();
+ const ak=cur+vday,first=ak!==lastAnim;lastAnim=ak;
+ const apply=()=>{v.querySelectorAll('[data-to]').forEach(c=>c.style.strokeDashoffset=c.dataset.to);v.querySelectorAll('[data-w]').forEach(c=>c.style.width=c.dataset.w+'%');v.querySelectorAll('[data-h]').forEach(c=>c.style.height=c.dataset.h+'%')};
+ if(first)requestAnimationFrame(()=>requestAnimationFrame(apply));else{v.querySelectorAll('.anim-ring,.anim-w,.anim-h').forEach(c=>c.style.transition='none');apply()}
  if(cur==='asistente'){const ms=$('#msgs');ms.lastElementChild&&ms.lastElementChild.scrollIntoView({block:'nearest'})}}
 function rerender(){const y=scrollY;render();scrollTo(0,y)}
 function go(v){cur=v;const h=v==='hoy'||v==='receta'?'':'#'+v;if(location.hash!==h)history.replaceState(null,'',h||location.pathname);render();scrollTo(0,0)}
 function analyze(){setTimeout(()=>{meal=PLATE.map(x=>({...x}));if(cur==='foto')rerender()},1400)}
-function addEntry(name,t,slot){const d=new Date();log().push({name,kcal:t.k,p:t.p,c:t.c,f:t.f,slot,time:d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})});save();pendingSlot=null;openSlot=null;toast('Sumado a '+slotName(slot).split(' ')[0].toLowerCase())}
+function addEntry(name,t,slot){const d=new Date();log(vday).push({name,kcal:t.k,p:t.p,c:t.c,f:t.f,slot,time:d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})});save();pendingSlot=null;openSlot=null;toast('Sumado a '+slotName(slot).split(' ')[0].toLowerCase())}
 function ask(q){store.chat.push({h:esc(q)});store.chat.push({ai:1,h:answer(q)});store.chat=store.chat.slice(-30);save();go('asistente')}
 function openProduct(c){const p=allProducts()[c];if(p){product=p;code=c}else{adding={code:c}}rerender()}
 
-document.addEventListener('click',e=>{const t=e.target.closest('button,#drop');if(!t)return;const d=t.dataset;
+const sheet=on=>{$('#sheet').classList.toggle('on',on);$('#sheetbg').classList.toggle('on',on);$('#sheet').setAttribute('aria-hidden',!on)};
+document.addEventListener('click',e=>{if(e.target.id==='sheetbg')return sheet(false);const t=e.target.closest('button,#drop');if(!t)return;const d=t.dataset;
+ if(t.id==='fab')return sheet(true);
+ if(d.sheet){sheet(false);pendingSlot=null;if(d.sheet==='agua'){store.water[vday]=waterOf(vday)+250;save();toast('Vaso sumado');return go('hoy')}if(d.sheet==='receta'){recipe=suggest()[0];return go('receta')}return go(d.sheet)}
+ if(d.vday){vday=d.vday;openSlot=null;return rerender()}
  if(d.tab){if(d.tab==='hoy'){photo=null;meal=null;product=null;adding=null}return go(d.tab)}
  if(d.go){pendingSlot=null;return go(d.go)}
  /* onboarding */
@@ -486,9 +564,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,#drop');i
  if(t.id==='obdone'){const o=ob;store.profile={name:o.name.trim(),age:+o.age,weight:+o.weight||null,height:+o.height||null,eat:o.eat,improve:o.improve,use:o.use,mode:o.mode,sports:o.mode==='deporte'?o.sports:[],days:o.days};store.goal=o.mode==='manual'?o.goal:calcGoal(o);if(isKid(store.profile))store.waterGoal=1500;store.chat=[];save();return go('hoy')}
  /* hoy */
  if(d.unit){store.unit=d.unit;save();return rerender()}
- if(t.id==='wplus'){store.water[today()]=waterOf()+250;save();if(waterOf()===store.waterGoal)toast('Objetivo de agua cumplido');return rerender()}
- if(t.id==='wminus'){store.water[today()]=Math.max(0,waterOf()-250);save();return rerender()}
- if(d.del!=null){log().splice(+d.del,1);save();return rerender()}
+ if(t.id==='wplus'){store.water[vday]=waterOf(vday)+250;save();if(waterOf(vday)===store.waterGoal)toast('Objetivo de agua cumplido');return rerender()}
+ if(t.id==='wminus'){store.water[vday]=Math.max(0,waterOf(vday)-250);save();return rerender()}
+ if(d.del!=null){log(vday).splice(+d.del,1);save();return rerender()}
  if(d.slot){openSlot=openSlot===d.slot?null:d.slot;return rerender()}
  if(d.addvia){pendingSlot=d.s;if(d.addvia==='receta'){recipe=RECIPES.find(x=>x.slot===d.s);return go('receta')}return go(d.addvia)}
  if(d.car){const c=$('#'+d.car);c.scrollBy({left:+d.dir*c.clientWidth*.75,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
@@ -517,7 +595,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,#drop');i
  if(t.id==='redo'){const p=store.profile;ob={...NEWOB(),name:p.name,age:p.age||'',weight:p.weight||'',height:p.height||'',eat:p.eat||'',improve:p.improve,use:p.use||[],mode:p.mode||'',goal:store.goal,sports:p.sports||[],days:p.days||3};store.profile=null;save();return render()}
  if(t.id==='wipe'){if(d.sure){try{localStorage.removeItem(KEY)}catch(e){}store={...EMPTY,days:{},water:{},chat:[],myProducts:{}};ob=NEWOB();return render()}d.sure=1;t.textContent='Tocá de nuevo para confirmar';return}
 });
-document.addEventListener('keydown',e=>{if(e.target.id==='drop'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#file').click()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet(false);if(e.target.id==='drop'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#file').click()}
  if(e.key==='Enter'&&(e.target.id==='obname'||e.target.id==='obage')){const b=$('#obnext');if(b&&!b.disabled)b.click()}
  if(e.target.classList&&e.target.classList.contains('car')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.target.scrollBy({left:(e.key==='ArrowRight'?1:-1)*e.target.clientWidth*.75})}});
 document.addEventListener('change',e=>{const t=e.target;
