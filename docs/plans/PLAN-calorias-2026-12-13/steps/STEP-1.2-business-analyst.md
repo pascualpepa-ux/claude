@@ -71,6 +71,22 @@ Redactar las user stories detalladas con criterios de aceptación en formato Giv
   - Componentes clave a diseñar: `BigActionButton`, `FoodItemRow` (editable), `VerdictBadge`, `AlternativeCard`, `DaySummary`, `Disclaimer`, `BarcodeScanner`.
   - Pantallas: inicio (/, resumen), /foto, /escanear, /hoy, ajustes de objetivo.
 
+## Revisión PM — 2026-12-13
+
+Revisión Two-Eyes (§8 CLAUDE.md) realizada por Product Manager.
+
+**Veredicto:** Aprobado con cambios.
+
+**Cobertura:** US-01–US-08 cubren todos los AC del PRD (AC-01–AC-11). AC-07/08/10/11 son NFRs → responsabilidad de Tech Lead en TDD, no requieren user story.
+
+**Decisiones cerradas:**
+- Q1: cámara y galería siempre visibles en /foto — sin impacto en complejidad.
+- Q2: veredicto neutro no dispara AlternativeCard en v1 — confirma BR-02.
+- Q3 (cambio de BA): toast + navegar a /hoy, no quedar en pantalla actual — usuario ve impacto en objetivo; coincide con prototipo interactivo (apps/calorias-prototipo/index.html).
+- Q4: aviso no bloqueante para objetivo extremo (< 1 000 o > 4 000 kcal) — confirma provisional BA.
+
+**Cambios en US-calorias.md:** US-06 Esc. 1 y 2 actualizados con navegación a /hoy; Q1–Q4 cerradas; estado → "Aprobado con cambios"; sección "Revisión PM" agregada al final.
+
 ## Commit
 - Hash: (ver abajo después del commit)
 - Pusheado: sí

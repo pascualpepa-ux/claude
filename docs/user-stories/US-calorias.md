@@ -8,7 +8,7 @@
 | Autor | Business Analyst |
 | Fecha | 2026-12-13 |
 | PRD de referencia | docs/prd/PRD-calorias.md |
-| Estado | Borrador — pendiente revisión PM |
+| Estado | Aprobado con cambios — revisado por PM 2026-12-13 |
 
 ---
 
@@ -267,7 +267,7 @@ BR-01 (recálculo) · BR-05 (objetivo por defecto) · BR-06 (fecha del día)
 - EC-07: error/timeout de Claude → mensaje + botón Reintentar.
 
 ### Preguntas abiertas para PM
-- Q1: ¿Se ofrece siempre la opción de subir imagen desde galería en /foto aunque la cámara esté disponible? **Decisión BA provisional: sí, ambas opciones siempre disponibles.**
+- Q1: ¿Se ofrece siempre la opción de subir imagen desde galería en /foto aunque la cámara esté disponible? **Cerrada — decisión PM 2026-12-13: sí, cámara y galería siempre visibles en /foto.**
 
 ---
 
@@ -452,7 +452,7 @@ BR-02 (veredicto Nutri-Score) · BR-03 (veredicto fallback FSA) · BR-07 (refere
 - EC-08: QR no es EAN → mensaje + escáner sigue activo.
 
 ### Preguntas abiertas para PM
-- Q2: ¿El veredicto "neutro" (Nutri-Score C o fallback con 2+ medios) debería mostrar el `AlternativeCard` en algún caso? **Decisión BA provisional: no dispara alternativa en v1 (ver justificación en BR-02).**
+- Q2: ¿El veredicto "neutro" (Nutri-Score C o fallback con 2+ medios) debería mostrar el `AlternativeCard` en algún caso? **Cerrada — decisión PM 2026-12-13: no, el veredicto neutro no dispara AlternativeCard en v1 (coincide con justificación BA en BR-02).**
 
 ---
 
@@ -521,8 +521,8 @@ Dado que el usuario está viendo los resultados de un análisis de foto con al m
 Cuando presiona el botón "Sumar al día"
 Entonces se persiste en IndexedDB (lib/storage.ts) un ítem con: label "Plato analizado", kcal: total estimado (con correcciones si las hay), macros totales y fecha: fecha local actual (BR-06)
   Y se muestra un toast de confirmación "Sumado al día"
-  Y el usuario permanece en la pantalla actual (no hay redirección automática)
-  Y el total calórico del día se actualiza en segundo plano
+  Y la app navega a la vista /hoy para que el usuario vea el impacto en su objetivo
+  Y el total calórico del día se actualiza de inmediato al llegar a /hoy
 ```
 
 **Escenario 2 — Agregar desde escaneo de producto**
@@ -531,8 +531,9 @@ Entonces se persiste en IndexedDB (lib/storage.ts) un ítem con: label "Plato an
 Dado que el usuario está viendo el resultado de un producto escaneado con datos nutricionales disponibles
 Cuando presiona el botón "Sumar al día"
 Entonces se persiste en IndexedDB un ítem con: nombre del producto, kcal/100 g como referencia y fecha local (BR-06)
-  Y se muestra un toast de confirmación
-  Y el total del día se actualiza
+  Y se muestra un toast de confirmación "Sumado al día"
+  Y la app navega a la vista /hoy para que el usuario vea el impacto en su objetivo
+  Y el total del día se actualiza de inmediato al llegar a /hoy
 ```
 
 **Escenario 3 — Eliminar un ítem del registro**
@@ -569,7 +570,7 @@ BR-05 (objetivo por defecto) · BR-06 (fecha del día a medianoche local)
 - EC-S2: el usuario presiona "Sumar al día" dos veces para el mismo análisis → se permiten duplicados en v1 (sin restricción).
 
 ### Preguntas abiertas para PM
-- Q3: ¿Al presionar "Sumar al día" se debe navegar a /hoy o mostrar toast y quedar en pantalla actual? **Decisión BA provisional: toast de confirmación + quedar en pantalla actual.**
+- Q3: ¿Al presionar "Sumar al día" se debe navegar a /hoy o mostrar toast y quedar en pantalla actual? **Cerrada — decisión PM 2026-12-13: toast de confirmación + navegar a /hoy, para que el usuario vea el impacto en su objetivo (coincide con el prototipo interactivo en apps/calorias-prototipo/index.html).**
 
 ---
 
@@ -672,7 +673,7 @@ BR-05 (objetivo por defecto 2 000 kcal, rango válido 500–5 000 kcal)
 - EC-O2: objetivo ingresado > 5 000 kcal → rechazar; mensaje de validación.
 
 ### Preguntas abiertas para PM
-- Q4: ¿Se muestra advertencia adicional cuando el objetivo ingresado parece extremo (ej. < 1 000 kcal o > 4 000 kcal) aunque sea técnicamente válido? **Decisión BA provisional: sí, mostrar aviso no bloqueante: "Este objetivo parece inusualmente bajo/alto. ¿Querés continuar?"**
+- Q4: ¿Se muestra advertencia adicional cuando el objetivo ingresado parece extremo (ej. < 1 000 kcal o > 4 000 kcal) aunque sea técnicamente válido? **Cerrada — decisión PM 2026-12-13: sí, mostrar aviso no bloqueante: "Este objetivo parece inusualmente bajo/alto. ¿Querés continuar?"**
 
 ---
 
@@ -705,7 +706,39 @@ BR-05 (objetivo por defecto 2 000 kcal, rango válido 500–5 000 kcal)
 
 | ID | Pregunta | Decisión BA provisional |
 |---|---|---|
-| Q1 | ¿Se ofrece siempre la opción de subir imagen desde galería en /foto aunque la cámara esté disponible? | Sí, ambas opciones visibles siempre |
-| Q2 | ¿El veredicto "neutro" (Nutri-Score C o fallback ≥ 2 medios) dispara AlternativeCard en algún caso? | No en v1 (ver BR-02 justificación) |
-| Q3 | ¿"Sumar al día" navega automáticamente a /hoy o muestra toast y queda en pantalla actual? | Toast de confirmación + quedar en pantalla actual |
-| Q4 | ¿Se muestra advertencia no bloqueante cuando el objetivo parece extremo (< 1 000 o > 4 000 kcal dentro del rango válido)? | Sí, aviso no bloqueante |
+| Q1 | ¿Se ofrece siempre la opción de subir imagen desde galería en /foto aunque la cámara esté disponible? | **Cerrada 2026-12-13:** sí, cámara y galería siempre visibles |
+| Q2 | ¿El veredicto "neutro" (Nutri-Score C o fallback ≥ 2 medios) dispara AlternativeCard en algún caso? | **Cerrada 2026-12-13:** no en v1 (ver BR-02 justificación) |
+| Q3 | ¿"Sumar al día" navega automáticamente a /hoy o muestra toast y queda en pantalla actual? | **Cerrada 2026-12-13:** toast + navegar a /hoy |
+| Q4 | ¿Se muestra advertencia no bloqueante cuando el objetivo parece extremo (< 1 000 o > 4 000 kcal dentro del rango válido)? | **Cerrada 2026-12-13:** sí, aviso no bloqueante |
+
+---
+
+## Revisión PM
+
+| Campo | Detalle |
+|---|---|
+| Revisor | Product Manager |
+| Fecha | 2026-12-13 |
+| Veredicto | **Aprobado con cambios** |
+
+### Cobertura PRD
+
+Las 8 user stories cubren todas las funcionalidades del PRD (F1–F4) y los 11 criterios de aceptación de alto nivel (AC-01–AC-11). Los requisitos no funcionales AC-07 (PWA instalable), AC-08 (API key en servidor), AC-10 (footer) y AC-11 (mobile-first, botones 48 px) están cubiertos en el PRD como requisitos no funcionales y no requieren user story propia; quedan bajo responsabilidad de Tech Lead en el TDD.
+
+Los AC son testeables en formato Given/When/Then sin ambigüedad. No se detectaron huecos mayores.
+
+### Decisiones PM — Q1–Q4
+
+| ID | Decisión | Justificación |
+|---|---|---|
+| Q1 | Cámara y galería siempre visibles en /foto | Reduce fricción: el usuario puede elegir sin depender de que la cámara esté disponible. Sin impacto en complejidad. |
+| Q2 | Veredicto neutro no dispara AlternativeCard en v1 | Coincide con la justificación del BA (BR-02): Nutri-Score C no es alarmante. Evita ruido innecesario. |
+| Q3 | "Sumar al día" muestra toast de confirmación y navega a /hoy | El usuario debe ver inmediatamente el impacto en su objetivo diario. Coincide con el prototipo interactivo (apps/calorias-prototipo/index.html). Esta decisión revierte la provisional del BA ("quedar en pantalla actual"). |
+| Q4 | Aviso no bloqueante para objetivo extremo (< 1 000 o > 4 000 kcal) | Protege al usuario de objetivos inadecuados sin bloquear el flujo. Coincide con la provisional del BA. |
+
+### Cambios aplicados en este documento
+
+1. **US-06, Escenario 1 (foto):** reemplazado "el usuario permanece en la pantalla actual" por "la app navega a la vista /hoy".
+2. **US-06, Escenario 2 (escaneo):** agregado toast explícito "Sumado al día" y navegación a /hoy.
+3. **Q1–Q4 (inline y tabla consolidada):** marcadas como "Cerrada — decisión PM 2026-12-13" con justificación.
+4. **Estado del documento:** actualizado a "Aprobado con cambios".
