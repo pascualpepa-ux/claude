@@ -21,14 +21,13 @@ const es: EntradaAyuda[] = [
     pregunta: "¿Cómo armo mi viaje?",
     claves: ["armo", "armar", "planificar", "planifico", "empezar", "empiezo", "como funciona", "como se usa", "usar", "crear", "pasos", "preguntas", "itinerario"],
     respuesta:
-      "Tocá \"Planificar viaje\" (arriba a la derecha) y contestá 7 pasos:\n" +
+      "Tocá \"Planificar viaje\" (arriba a la derecha) y contestá 6 pasos:\n" +
       "1. Destino: tu ciudad de salida y a dónde van (una ciudad o un país).\n" +
       "2. Fechas: ida y vuelta, o solo la cantidad de días (de 2 a 60).\n" +
       "3. Viajeros: el nombre de cada uno (hasta 12).\n" +
       "4. Presupuesto: máximo y mínimo opcional en US$, por persona o para el grupo.\n" +
       "5. Vuelo: aerolínea preferida, clase y equipaje.\n" +
-      "6. Alojamiento: hostel, hotel de 3, 4 o 5 estrellas o departamento.\n" +
-      "7. Estilo: económico, equilibrado o premium.\n" +
+      "6. Estilo: económico, equilibrado o premium.\n" +
       "Al final tocá \"Armar mi viaje\" y ves el itinerario con vuelos, hoteles, clima y el total.",
   },
   {
@@ -251,14 +250,13 @@ const en: EntradaAyuda[] = [
     pregunta: "How do I plan my trip?",
     claves: ["plan", "planning", "start", "how does it work", "how to use", "use", "create", "steps", "questions", "itinerary", "build"],
     respuesta:
-      "Tap \"Plan a trip\" (top right) and answer 7 steps:\n" +
+      "Tap \"Plan a trip\" (top right) and answer 6 steps:\n" +
       "1. Destination: where you leave from and where you're going (a city or a country).\n" +
       "2. Dates: departure and return, or just the number of days (2 to 60).\n" +
       "3. Travelers: each person's name (up to 12).\n" +
       "4. Budget: a maximum and optional minimum in US$, per person or for the group.\n" +
       "5. Flight: preferred airline, class and baggage.\n" +
-      "6. Stay: hostel, 3, 4 or 5-star hotel, or apartment.\n" +
-      "7. Style: budget, balanced or premium.\n" +
+      "6. Style: budget, balanced or premium.\n" +
       "Then tap \"Build my trip\" to see the itinerary with flights, hotels, weather and the total.",
   },
   {
