@@ -9,7 +9,7 @@ const es = {
     titulo: "Rumbo Traveling – Planificá tu viaje y dividí los gastos",
     descripcion:
       "Armá tu viaje en minutos: itinerario día por día, vuelos, hoteles y clima, presupuesto por persona y gastos divididos entre todos. Gratis.",
-    planificar: "Planificá tu viaje en 7 pasos · Rumbo Traveling",
+    planificar: "Planificá tu viaje en 6 pasos · Rumbo Traveling",
     planificarDescripcion:
       "Contestá 7 preguntas (destino, fechas, viajeros, presupuesto, vuelo, alojamiento y estilo) y Rumbo arma tu viaje con todos los precios.",
     ejemplo: "Ejemplo: 5 días en China · Rumbo Traveling",
@@ -374,7 +374,7 @@ const es = {
     titulo: "Tu guía de Rumbo",
     aviso: "Respuestas automáticas. Ante la duda, confirmá en fuentes oficiales.",
     cerrar: "Cerrar asistente",
-    saludo: "Hola. Contame a dónde querés ir y te armo el viaje con vuelos y hoteles reales. También te ayudo con cualquier duda.",
+    saludo: "Hola. Contame a dónde querés ir y te ayudo a planear el viaje. También te ayudo con cualquier duda.",
     sugerencias: ["Quiero ir de Madrid a Roma 4 días en diciembre, somos 2", "Armame una escapada barata desde Barcelona", "¿Cómo armo mi viaje?", "¿Rumbo cobra o reserva?"],
     escribiendo: "Escribiendo...",
     tuPregunta: "Tu pregunta",
@@ -585,7 +585,7 @@ const en: Textos = {
     titulo: "Rumbo Traveling – Plan your trip and split the costs",
     descripcion:
       "Plan your trip in minutes: a day-by-day itinerary, flights, hotels and weather, a per-person budget and costs split among everyone. Free.",
-    planificar: "Plan your trip in 7 steps · Rumbo Traveling",
+    planificar: "Plan your trip in 6 steps · Rumbo Traveling",
     planificarDescripcion:
       "Answer 7 questions (destination, dates, travelers, budget, flight, stay and style) and Rumbo builds your trip with every price.",
     ejemplo: "Example: 5 days in China · Rumbo Traveling",
@@ -948,7 +948,7 @@ const en: Textos = {
     titulo: "Your Rumbo guide",
     aviso: "Automatic answers. When in doubt, check official sources.",
     cerrar: "Close assistant",
-    saludo: "Hi! Tell me where you want to go and I'll put together your trip with real flights and hotels. I can also answer any question.",
+    saludo: "Hi! Tell me where you want to go and I'll help you plan the trip. I can also answer any question.",
     sugerencias: ["I want to go from London to Rome for 4 days in December, 2 of us", "Plan me a cheap getaway from Barcelona", "How do I plan my trip?", "Does Rumbo charge or book anything?"],
     escribiendo: "Typing...",
     tuPregunta: "Your question",

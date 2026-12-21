@@ -9,7 +9,9 @@ export const modoPrueba = () => (process.env.DUFFEL_ACCESS_TOKEN ?? "").startsWi
 /** Con clave real, no se vende hasta que esté conectado el cobro con tarjeta al cliente. */
 /** Teléfono de contacto de Rumbo Traveling: se usa cuando el cliente no deja el suyo (las aerolíneas exigen uno). */
 export const telefonoAgencia = () => process.env.RESERVAS_TELEFONO ?? "";
-export const ventaPermitida = () => duffelConfigurado() && (modoPrueba() || process.env.RESERVAS_COBRO_ACTIVO === "1");
+/** La compra en la web solo existe si está encendida (NEXT_PUBLIC_RESERVAS=1). Apagada, no se ve ni se puede usar nada de pagar. */
+export const reservasEncendidas = () => process.env.NEXT_PUBLIC_RESERVAS === "1";
+export const ventaPermitida = () => reservasEncendidas() && duffelConfigurado() && (modoPrueba() || process.env.RESERVAS_COBRO_ACTIVO === "1");
 
 export class ErrorDuffel extends Error {
   constructor(

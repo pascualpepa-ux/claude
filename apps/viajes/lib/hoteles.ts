@@ -7,7 +7,7 @@ const RESERVAS = "https://book.liteapi.travel/v3.0";
 
 export const hotelesConfigurado = () => !!process.env.LITEAPI_KEY;
 export const hotelesPrueba = () => (process.env.LITEAPI_KEY ?? "").startsWith("sand_");
-export const hotelesPermitido = () => hotelesConfigurado() && (hotelesPrueba() || process.env.RESERVAS_COBRO_ACTIVO === "1");
+export const hotelesPermitido = () => process.env.NEXT_PUBLIC_RESERVAS === "1" && hotelesConfigurado() && (hotelesPrueba() || process.env.RESERVAS_COBRO_ACTIVO === "1");
 const margen = () => Number(process.env.HOTELES_COMISION_PORCENTAJE ?? 10);
 
 export class ErrorHoteles extends Error {
