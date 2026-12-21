@@ -128,6 +128,15 @@ body { background: var(--night); color: var(--text); font-family: var(--body); o
 #rsMap { width: 100%; aspect-ratio: 1.3; max-height: 56vh; border-radius: 12px; cursor: crosshair; touch-action: none; display: block; background: #16507a; }
 #rsList { display: flex; flex-wrap: wrap; gap: 6px; }
 #rsList .btn b { color: var(--gold); font-weight: 700; }
+#hackUI { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; background: rgba(12,6,20,0.92); border: 2px solid #ff3030; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; justify-items: center; width: min(520px, calc(100vw - 32px)); box-shadow: 0 0 30px rgba(255,48,48,0.35); }
+#hackUI[hidden] { display: none; }
+#hackUI b { font-family: var(--display); color: #ff5050; letter-spacing: 0.08em; font-weight: 400; }
+#hackSeq { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; font: 800 26px var(--body); }
+#hackSeq span { width: 36px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,0.06); color: var(--muted); }
+#hackSeq span.ok { background: #1f6b3a; color: #fff; } #hackSeq span.now { background: #ff3030; color: #fff; transform: scale(1.12); }
+#hackUI .hb { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; } #hackBar { display: block; height: 100%; background: #ffd23f; }
+#hackUI small { color: var(--muted); }
+#hackUI .ha { display: flex; gap: 8px; } #hackUI .ha button { width: 58px; height: 52px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25); background: #2a1830; color: #fff; font: 800 24px var(--body); touch-action: none; }
 #overlay h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 12vw, 96px); color: var(--bad); letter-spacing: 0.04em; }
 #overlay p { margin: 0; color: var(--text); font-size: 16px; }
 #wheel { position: fixed; left: calc(18px + env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 156px; height: 156px; touch-action: none; cursor: grab; z-index: 6; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5)); }
@@ -303,6 +312,7 @@ body.driving .touch, body.driving #help { display: none !important; }
   <div id="pedals"><div class="dsmall"><button id="dExit" type="button">BAJAR</button><button id="dRadio" type="button">RADIO</button><button id="dMissile" type="button" hidden>MISIL</button><button id="dFly" type="button" hidden>VOLAR</button><button id="dBoost" type="button" hidden>BOOST</button><button id="dGun" type="button" hidden>DISPARAR</button><button id="dUp" type="button" hidden>ARRIBA</button><button id="dDown" type="button" hidden>ABAJO</button><button id="dHand" type="button">FRENO DE MANO</button></div><button id="pBrake" class="pedal" type="button">FRENO</button><button id="pGas" class="pedal" type="button">ACELERAR</button></div>
 </div>
 <div id="toast" hidden></div>
+<div id="hackUI" hidden><b>HACKEO DE ALARMA</b><div id="hackSeq"></div><div class="hb"><i id="hackBar"></i></div><small id="hackInfo"></small><div class="ha"><button type="button" data-d="L">←</button><button type="button" data-d="U">↑</button><button type="button" data-d="D">↓</button><button type="button" data-d="R">→</button></div></div>
 <div id="phone" hidden><div id="phoneScreen"></div></div>
 <div id="callNote" hidden></div>
 <div id="overlay" hidden><h2 id="ovTitle"></h2><p id="ovText"></p></div>
@@ -656,7 +666,7 @@ function init(data) {
   [mapCanvas] = cnv(TEX); drawMap2D(mapCanvas.getContext('2d'));
   try { build3D(); } catch (e) { console.error(e); $('loading').hidden = true; const er = $('err'); er.hidden = false; er.textContent = 'Tu navegador no pudo iniciar los gráficos 3D. Probá con Chrome o Edge actualizados.'; return; }
   buildMapUI();
-  buildTraffic(); buildParked(); buildPeds(); spawnArmored(); buildPort(); buildPrivateIsland(); buildAirport(); buildIslandFleet(); buildBase(); buildHelis();
+  buildTraffic(); buildParked(); buildPeds(); spawnArmored(); buildPort(); buildPrivateIsland(); buildAirport(); buildIslandFleet(); buildBase(); buildHelis(); spawnShowcase();
   $('loading').hidden = true;
   showLogin();
   requestAnimationFrame(loop);
@@ -1906,6 +1916,7 @@ $('tGun').onclick = () => G.mode === 'play' && cycleWeapon();
 function jump() { if (G.mode !== 'play' || G.inCar || G.swimming || (player.userData.down > 0) || G.jumpH > 0.01 || ELEV) return; G.jumpV = 7.2; G.jumpH = 0.001; SFX.jump(); }
 $('tJump').addEventListener('pointerdown', e => { e.preventDefault(); audio(); jump(); });
 $('sndBtn').onclick = () => { audio(); setSound(!soundOn); };
+document.querySelectorAll('#hackUI .ha button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); hackInput(b.dataset.d); }));
 $('tMusic').addEventListener('pointerdown', e => { e.preventDefault(); radioButton(); });
 $('introMusic').onclick = () => { const first = !AC; audio(); if (!soundOn) setSound(true); if (!first) INTRO.on = !INTRO.on; RADIO.playing = false; $('introMusic').textContent = INTRO.on ? '🔇 Silenciar' : '🔊 Música'; };
 $('login').addEventListener('pointerdown', e => { if (e.target.id === 'introMusic') return; if (!AC) { audio(); $('introMusic').textContent = '🔇 Silenciar'; } else if (AC.state === 'suspended') AC.resume(); }, { capture: true });
@@ -2090,6 +2101,7 @@ function clearCops() { for (const c of cops) { if (c.deployed) { removeCarCollid
 function endState(kind) {
   if (PH.open) closePhone();
   if (G.inside) exitInterior(true);
+  if (HACK) hackCancel();
   if (PARA) { if (PARA.chute) scene.remove(PARA.chute); PARA = null; }
   if (G.tank) { const tk = G.tank; G.tank = null; tk.userData.speed = 0; tk.userData.col.x = tk.position.x; tk.userData.col.z = tk.position.z; colliders.push(tk.userData.col); player.visible = true; }
   if (G.plane) { const pg = G.plane; G.plane = null; pg.userData.speed = 0; if (pg.userData.air) { pg.userData.air = false; pg.position.y = inWater(pg.position.x, pg.position.z) ? -1.5 : groundY(pg.position.x, pg.position.z); } player.visible = true; }
@@ -3914,6 +3926,56 @@ function updateWall(dt, ix, iy) {
   if (engine && AC) { engine.o.frequency.value = 60 + Math.abs(c.speed) * 4; engine.g.gain.value = 0.07; }
   markDirty();
 }
+// ---------- Roadster en exhibición: se puede robar, pero hay que hackear la alarma ----------
+let HACK = null, SHOWCASE = null;
+const HACK_DIRS = { U: '↑', D: '↓', L: '←', R: '→' };
+function spawnShowcase() {
+  const s = G.stores.find(x => x.id === 'volta-motors'); if (!s) return;
+  const x = s.wx + 9, z = s.wz + 3.5, g = makeCar('#f2f2f2', false, 'voltaR'); g.position.set(x, groundY(x, z), z); g.rotation.y = -0.6; scene.add(g);
+  g.userData.locked = true; g.userData.showcase = true; parked.push(g); addParkedCollider(g);
+  if (!SHOWCASE) { const ring = new THREE.Mesh(new THREE.RingGeometry(3, 3.4, 40), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.8, toneMapped: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(x, g.position.y + 0.04, z); scene.add(ring); storeRings.push(ring);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: makeSign('EXHIBICIÓN', 'Alarma activada', '#ff3030', false), toneMapped: false, side: THREE.DoubleSide })); sg.position.set(x, g.position.y + 3, z - 3); scene.add(sg); }
+  SHOWCASE = { g, x, z };
+}
+function startHack(g) {
+  if (HACK) return;
+  const seq = Array.from({ length: 10 }, () => 'UDLR'[Math.floor(Math.random() * 4)]);
+  HACK = { g, seq, i: 0, t: 1.2, fails: 0 };
+  G.wanted = 5; G.lastSeen = performance.now(); alarmPeds(player.position, 80);
+  for (let i = 0; i < 6; i++) setTimeout(() => beep(i % 2 ? 900 : 1200, 0.25, 'square', 0.05), i * 300);
+  toast('¡ALARMA! Hackeá el sistema: meté las 10 flechas antes de que llegue la policía.', 4000);
+  $('hackUI').hidden = false; renderHack();
+}
+function renderHack() {
+  const H = HACK; if (!H) return;
+  $('hackSeq').innerHTML = H.seq.map((d, i) => `<span class="${i < H.i ? 'ok' : i === H.i ? 'now' : ''}">${HACK_DIRS[d]}</span>`).join('');
+  $('hackBar').style.width = Math.max(0, H.t / 1.2 * 100) + '%';
+  $('hackInfo').textContent = `${H.i}/10 · errores: ${H.fails}`;
+}
+function hackInput(d) {
+  const H = HACK; if (!H) return;
+  if (H.seq[H.i] === d) { H.i++; H.t = 1.2; tone(AC ? AC.currentTime : 0, 700 + H.i * 60, 0.08, 'square', 0.04); if (H.i >= H.seq.length) return hackDone(); }
+  else hackFail('¡Error! El sistema se reinició.');
+  renderHack();
+}
+function hackFail(msg) {
+  const H = HACK; H.i = 0; H.t = 1.2; H.fails++; H.seq = Array.from({ length: 10 }, () => 'UDLR'[Math.floor(Math.random() * 4)]);
+  beep(160, 0.4, 'sawtooth', 0.06); flashScreen(0.25); toast(msg, 1500); renderHack();
+}
+function hackCancel() { HACK = null; $('hackUI').hidden = true; }
+function hackDone() {
+  const g = HACK.g; hackCancel(); g.userData.locked = false; g.userData.showcase = false;
+  G.myCars = (G.myCars || []).filter(x => x.model !== 'voltaR'); G.myCars.push({ model: 'voltaR', color: '#f2f2f2' });
+  SFX.mission(); toast('¡HACKEADO! El Roadster X es tuyo. Ahora escapá: tenés 5 estrellas.', 5000);
+  toggleCar(); saveNow();
+  setTimeout(function again() { if (SHOWCASE && SHOWCASE.g.userData.showcase) return; if (Math.hypot(player.position.x - SHOWCASE.x, player.position.z - SHOWCASE.z) < 120) return setTimeout(again, 30000); spawnShowcase(); }, 300000);
+}
+function updateHack(dt) {
+  const H = HACK; H.t -= dt;
+  if (H.t <= 0) hackFail('¡Muy lento! El sistema se reinició.');
+  if (Math.hypot(player.position.x - H.g.position.x, player.position.z - H.g.position.z) > 5 || G.mode !== 'play') return hackCancel();
+  idleHuman(player.userData, performance.now()); renderHack();
+}
 function setIslandOwner(name) {
   GARAGE_S.name = `Garaje de ${name}`; HOUSE_S.name = `Casa de ${name}`;
   if (islandSign) { islandSign.material.map.dispose(); islandSign.material.map = islandSignTex(name); islandSign.material.needsUpdate = true; }
@@ -4036,6 +4098,7 @@ addEventListener('keydown', e => {
   if (k === 'escape') { if (G.mode === 'map') closeMap(); else if (G.mode === 'shop') closeShop(); else if (G.mode === 'phone') closePhone(); }
   if (k === ' ' && !G.inCar && G.mode === 'play' && !e.repeat) jump();
   if (k === 'r' && G.mode === 'play') radioButton();
+  if (HACK && G.mode === 'play') { const d = { arrowup: 'U', w: 'U', arrowdown: 'D', s: 'D', arrowleft: 'L', a: 'L', arrowright: 'R', d: 'R' }[k]; if (d) { e.preventDefault(); hackInput(d); return; } }
   if (k === 'h' && G.mode === 'play') toggleFly();
   if (k === 'e') { if (G.mode === 'shop') closeShop(); else if (G.mode === 'play') tryEnter(); }
   if (k === 'f' && G.mode === 'play') toggleCar();
@@ -4216,6 +4279,7 @@ function toggleCar() {
   if (G.inCar && car.userData.wall) return toast('Bajá de la pared primero (S).');
   if (G.inCar) { if (Math.abs(car.userData.speed) > 4) return bailOut(); exitCar(); return; }
   const n = nearestCar();
+  if (n && n.g.userData.locked) return startHack(n.g);
   if (!n) return toast('No hay ningún vehículo cerca. Acercate a un auto, moto o barco (F).');
   if (n.kind !== 'mine') {
     const old = car; G.prevCar = old;
@@ -4793,6 +4857,7 @@ function update(dt) {
   if (ELEV) return updateElev(dt);
   if (DOG && DOG.phase === 'ride') return DOG.leg ? dogRide(dt) : null;
   if (SLIDE) return updateSlide(dt);
+  if (HACK) return updateHack(dt);
   if (ESC && (ESC.phase === 'board' || ESC.phase === 'takeoff')) return;
   const { ix, iy, run, brake } = inputVec();
   if (G.plane) return updatePlane(dt, ix, iy, run, brake);
