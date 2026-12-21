@@ -65,7 +65,8 @@ const T = {
 /* order: { lang, nombre, email, direccion, items:[{nombre, cantidad, importe, foto}], envio, total, id } */
 function buildEmail(order) {
   const lang = order.lang === "en" ? "en" : "es";
-  const t = T[lang];
+  // order.custom permite cambiar textos (asunto, intro, cierre) para emails especiales desde el admin.
+  const t = Object.assign({}, T[lang], order.custom || {});
   const first = String(order.nombre || "").trim().split(/\s+/)[0] || "";
   const rows = order.items.map((i) => `
         <tr>
@@ -96,12 +97,12 @@ function buildEmail(order) {
         <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:#666;text-transform:uppercase;margin-bottom:6px">${esc(t.shipTo)}</div>
         <p style="margin:0;font-size:14px;line-height:1.5">${esc(order.nombre)}<br>${esc(order.direccion)}</p>
       </td></tr>` : ""}
-      <tr><td style="padding:28px 28px 0">
+      ${order.hideChange ? "" : `<tr><td style="padding:28px 28px 0">
         <div style="background:#eef6fc;border-left:4px solid #a9d6f5;padding:16px 18px">
           <div style="font-size:15px;font-weight:700;margin-bottom:6px">${esc(t.change)}</div>
           <div style="font-size:14px;line-height:1.55;color:#333">${esc(t.changeText)}</div>
         </div>
-      </td></tr>
+      </td></tr>`}
       <tr><td style="padding:24px 28px 32px;font-size:14px;line-height:1.6;color:#333">
         ${esc(t.next)}<br><br>${esc(t.sign)}
       </td></tr>
@@ -118,7 +119,7 @@ function buildEmail(order) {
     ...order.items.map((i) => "- " + (i.cantidad > 1 ? i.cantidad + " × " : "") + i.nombre + " — " + money(i.importe, lang)),
     t.shipping + ": " + money(order.envio, lang), t.total + ": " + money(order.total, lang), "",
     order.direccion ? t.shipTo + ": " + order.nombre + ", " + order.direccion : "", "",
-    t.change + " " + t.changeText, "", t.next, "", t.sign, SITE
+    order.hideChange ? "" : t.change + " " + t.changeText, "", t.next, "", t.sign, SITE
   ].join("\n");
 
   return { subject: t.subject, html, text };
