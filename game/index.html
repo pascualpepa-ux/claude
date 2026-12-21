@@ -3928,6 +3928,7 @@ function updateWall(dt, ix, iy) {
 }
 // ---------- Roadster en exhibición: se puede robar, pero hay que hackear la alarma ----------
 let HACK = null, SHOWCASE = null;
+const HACK_T = 2.5;
 const HACK_DIRS = { U: '↑', D: '↓', L: '←', R: '→' };
 function spawnShowcase() {
   const s = G.stores.find(x => x.id === 'volta-motors'); if (!s) return;
@@ -3940,40 +3941,41 @@ function spawnShowcase() {
 function startHack(g) {
   if (HACK) return;
   const seq = Array.from({ length: 10 }, () => 'UDLR'[Math.floor(Math.random() * 4)]);
-  HACK = { g, seq, i: 0, t: 1.2, fails: 0 };
-  G.wanted = 5; G.lastSeen = performance.now(); alarmPeds(player.position, 80);
-  for (let i = 0; i < 6; i++) setTimeout(() => beep(i % 2 ? 900 : 1200, 0.25, 'square', 0.05), i * 300);
-  toast('¡ALARMA! Hackeá el sistema: meté las 10 flechas antes de que llegue la policía.', 4000);
+  HACK = { g, seq, i: 0, t: HACK_T, fails: 0 };
+  toast('Hackeá la alarma en silencio: 10 flechas, sin errores. Si fallás, suena la alarma.', 4000);
   $('hackUI').hidden = false; renderHack();
 }
 function renderHack() {
   const H = HACK; if (!H) return;
   $('hackSeq').innerHTML = H.seq.map((d, i) => `<span class="${i < H.i ? 'ok' : i === H.i ? 'now' : ''}">${HACK_DIRS[d]}</span>`).join('');
-  $('hackBar').style.width = Math.max(0, H.t / 1.2 * 100) + '%';
-  $('hackInfo').textContent = `${H.i}/10 · errores: ${H.fails}`;
+  $('hackBar').style.width = Math.max(0, H.t / HACK_T * 100) + '%';
+  $('hackInfo').textContent = `${H.i}/10 · un error y suena la alarma`;
 }
 function hackInput(d) {
   const H = HACK; if (!H) return;
-  if (H.seq[H.i] === d) { H.i++; H.t = 1.2; tone(AC ? AC.currentTime : 0, 700 + H.i * 60, 0.08, 'square', 0.04); if (H.i >= H.seq.length) return hackDone(); }
-  else hackFail('¡Error! El sistema se reinició.');
+  if (H.seq[H.i] === d) { H.i++; H.t = HACK_T; tone(AC ? AC.currentTime : 0, 700 + H.i * 60, 0.08, 'square', 0.04); if (H.i >= H.seq.length) return hackDone(); }
+  else return hackFail('¡Flecha equivocada!');
   renderHack();
 }
-function hackFail(msg) {
-  const H = HACK; H.i = 0; H.t = 1.2; H.fails++; H.seq = Array.from({ length: 10 }, () => 'UDLR'[Math.floor(Math.random() * 4)]);
-  beep(160, 0.4, 'sawtooth', 0.06); flashScreen(0.25); toast(msg, 1500); renderHack();
+function hackFail(msg) {   // falló: suena la alarma y te ganás 3 estrellas
+  hackCancel(); G.wanted = Math.max(G.wanted, 3); G.lastSeen = performance.now(); alarmPeds(player.position, 80);
+  for (let i = 0; i < 6; i++) setTimeout(() => beep(i % 2 ? 900 : 1200, 0.25, 'square', 0.05), i * 300);
+  flashScreen(0.25); toast(msg + ' ¡Sonó la alarma! 3 estrellas.', 3500);
 }
 function hackCancel() { HACK = null; $('hackUI').hidden = true; }
 function hackDone() {
   const g = HACK.g; hackCancel(); g.userData.locked = false; g.userData.showcase = false;
   G.myCars = (G.myCars || []).filter(x => x.model !== 'voltaR'); G.myCars.push({ model: 'voltaR', color: '#f2f2f2' });
-  SFX.mission(); toast('¡HACKEADO! El Roadster X es tuyo. Ahora escapá: tenés 5 estrellas.', 5000);
+  G.wanted = 5; G.lastSeen = performance.now(); alarmPeds(player.position, 80);
+  SFX.mission(); toast('¡HACKEADO! El Roadster X es tuyo… pero te vieron: 5 estrellas. ¡Escapá!', 5000);
   toggleCar(); saveNow();
   setTimeout(function again() { if (SHOWCASE && SHOWCASE.g.userData.showcase) return; if (Math.hypot(player.position.x - SHOWCASE.x, player.position.z - SHOWCASE.z) < 120) return setTimeout(again, 30000); spawnShowcase(); }, 300000);
 }
 function updateHack(dt) {
   const H = HACK; H.t -= dt;
-  if (H.t <= 0) hackFail('¡Muy lento! El sistema se reinició.');
-  if (Math.hypot(player.position.x - H.g.position.x, player.position.z - H.g.position.z) > 5 || G.mode !== 'play') return hackCancel();
+  if (H.t <= 0) return hackFail('¡Muy lento!');
+  if (G.mode !== 'play') return hackCancel();
+  if (Math.hypot(player.position.x - H.g.position.x, player.position.z - H.g.position.z) > 5) return hackFail('Abandonaste el hackeo.');
   idleHuman(player.userData, performance.now()); renderHack();
 }
 function setIslandOwner(name) {
